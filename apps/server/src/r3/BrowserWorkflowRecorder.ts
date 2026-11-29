@@ -8,9 +8,31 @@ import * as ServerBrowserPage from "../preview/ServerBrowserPage.ts";
 
 const WORKFLOW_STEP_LIMIT = 500;
 const WORKFLOW_WORLD = "t3-preview-workflow";
-const REDACTED_PASSWORD_VALUE = "<REDACTED_PASSWORD>";
-const WORKFLOW_SENSITIVE_FIELD =
-  /password|passcode|otp|one[-_\s]?time[-_\s]?code|secret|token|api[-_]?key|cc[-_\s]?number|cc[-_\s]?csc|cvv|cvc/i;
+/**
+ * Every typed or chosen value is saved as this placeholder, whatever the field looks like: the
+ * recorder never guesses what is secret. The user supplies the value at replay, or edits the
+ * saved playbook to store a value they consider safe.
+ */
+const RUN_TIME_PLACEHOLDER = "{{ask at run time}}";
+
+/** `value` with query and key=value fragment values, and any credentials, replaced. */
+const workflowSafeUrl = (value: string): string => {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return value.replace(/([?&#][^=&#]*=)[^&#]*/g, `$1${RUN_TIME_PLACEHOLDER}`);
+  }
+  url.username = "";
+  url.password = "";
+  const keys = [...new Set(url.searchParams.keys())];
+  url.search =
+    keys.length === 0
+      ? ""
+      : `?${keys.map((key) => `${encodeURIComponent(key)}=${RUN_TIME_PLACEHOLDER}`).join("&")}`;
+  if (url.hash.includes("=")) url.hash = url.hash.replace(/=([^&]*)/g, `=${RUN_TIME_PLACEHOLDER}`);
+  return url.toString();
+};
 
 interface WorkflowRecording {
   readonly token: string;
@@ -36,7 +58,7 @@ const workflowRecorderSource = (bindingName: string, token: string) =>
   String.raw`(() => {
   const bindingName = %T3_BINDING_NAME%;
   const token = %T3_TOKEN%;
-  const redactedPassword = %T3_REDACTED_PASSWORD%;
+  const runTimePlaceholder = %T3_RUN_TIME_PLACEHOLDER%;
   const prior = globalThis.__t3WorkflowRecorder;
   if (prior && prior.teardown) prior.teardown();
   const cap = (value, limit) => String(value ?? "").replace(/\s+/g, " ").trim().slice(0, limit);
@@ -111,6 +133,8 @@ const workflowRecorderSource = (bindingName: string, token: string) =>
     const text = textOf(element);
     if (tag === "input" && ["button", "submit", "reset"].includes(type))
       return cap(attribute(element, "value") || element.value, 300) || text || undefined;
+    // An editable field's text is what the user typed: never a label.
+    if (tag === "input" || tag === "textarea" || tag === "select" || element.isContentEditable) return undefined;
     return text || undefined;
   };
   const testIdOf = (element) => {
@@ -208,35 +232,39 @@ const workflowRecorderSource = (bindingName: string, token: string) =>
       selector: selectorOf(element),
     };
   };
+  const safeUrl = (value) => {
+    try {
+      const url = new URL(value);
+      url.username = "";
+      url.password = "";
+      const keys = Array.from(new Set(Array.from(url.searchParams.keys())));
+      url.search = keys.length === 0 ? "" : "?" + keys.map((key) => encodeURIComponent(key) + "=" + runTimePlaceholder).join("&");
+      if (url.hash.includes("=")) url.hash = url.hash.replace(/=([^&]*)/g, "=" + runTimePlaceholder);
+      return url.toString();
+    } catch {
+      // Without a URL parser, still never keep a key=value value.
+      return String(value).replace(/([?&#][^=&#]*=)[^&#]*/g, "$1" + runTimePlaceholder);
+    }
+  };
   const clean = (value) => Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== undefined && entry !== ""));
   const emit = (step) => {
     try {
       const binding = globalThis[bindingName];
-      if (binding) binding(JSON.stringify({ token, step: clean({ url: location.href, timestamp: new Date().toISOString(), ...step }) }));
+      const safeStep = { url: location.href, timestamp: new Date().toISOString(), ...step };
+      safeStep.url = safeUrl(safeStep.url);
+      if (binding) binding(JSON.stringify({ token, step: clean(safeStep) }));
     } catch {}
   };
   const interactive = (target) => target?.closest?.("button,a,input,select,textarea,summary,[role],[tabindex],[data-testid],[data-test-id],[data-cy]") ?? target;
   const editable = (target) => target?.closest?.("input,textarea,select,[contenteditable]") ?? target;
   const eventTarget = (event) => event.composedPath?.()[0] ?? event.target;
-  const sensitiveAutocomplete = new Set(["current-password", "new-password", "one-time-code", "cc-number", "cc-csc"]);
-  const sensitivePattern = /password|passcode|otp|one[-_\s]?time[-_\s]?code|secret|token|api[-_]?key|cc[-_\s]?number|cc[-_\s]?csc|cvv|cvc/i;
-  const sensitiveField = (element) => {
-    const tag = element.tagName ? element.tagName.toLowerCase() : "";
-    const type = (attribute(element, "type") || "").toLowerCase();
-    if (tag === "input" && type === "password") return true;
-    const autocomplete = (attribute(element, "autocomplete") || "").toLowerCase().split(/\s+/).filter(Boolean);
-    if (autocomplete.some((token) => sensitiveAutocomplete.has(token))) return true;
-    const markers = [attribute(element, "name"), attribute(element, "id") || element.id, attribute(element, "aria-label"), labelOf(element)];
-    return markers.some((value) => typeof value === "string" && sensitivePattern.test(value));
-  };
   const valueOf = (element) => {
     const tag = element.tagName ? element.tagName.toLowerCase() : "";
     const type = (attribute(element, "type") || "").toLowerCase();
     if (tag === "input" && type === "file") return {};
     if ((tag === "input" || tag === "textarea") && ["checkbox", "radio"].includes(type)) return { checked: element.checked === true };
-    if (sensitiveField(element)) return { value: redactedPassword };
-    if (tag === "input" || tag === "textarea" || tag === "select") return { value: exactCap(element.value, 1000) };
-    if (element.isContentEditable) return { value: exactCap(element.textContent, 1000) };
+    // Never the field's content: every typed or chosen value is a run-time placeholder.
+    if (tag === "input" || tag === "textarea" || tag === "select" || element.isContentEditable) return { value: runTimePlaceholder };
     return {};
   };
   const timers = new Set();
@@ -339,7 +367,7 @@ const workflowRecorderSource = (bindingName: string, token: string) =>
 })();`
     .replaceAll("%T3_BINDING_NAME%", JSON.stringify(bindingName))
     .replaceAll("%T3_TOKEN%", JSON.stringify(token))
-    .replaceAll("%T3_REDACTED_PASSWORD%", JSON.stringify(REDACTED_PASSWORD_VALUE));
+    .replaceAll("%T3_RUN_TIME_PLACEHOLDER%", JSON.stringify(RUN_TIME_PLACEHOLDER));
 
 const workflowMarkdown = (
   steps: ReadonlyArray<PreviewAutomationWorkflowStep>,
@@ -391,7 +419,7 @@ const workflowMarkdown = (
     `- Started: ${inlineCode(input.startedAt)}`,
     `- Stopped: ${inlineCode(input.stoppedAt)}`,
     "",
-    "Run each step with `preview_act`, except Navigate steps with `preview_navigate`; pause and ask the user if `<REDACTED_PASSWORD>`, login, or 2FA is encountered.",
+    `Run each step with \`preview_act\`, except Navigate steps with \`preview_navigate\`. Each \`${RUN_TIME_PLACEHOLDER}\` is a value the recorder did not keep: ask the user for it, or for approval of a value, before that step, and never write it into this playbook, a log or memory. Leave sign-in, 2FA and payment steps for the user to do by hand.`,
     "",
     ...(lines.length > 0 ? lines : ["No steps were recorded."]),
     "",
@@ -409,7 +437,7 @@ const recordWorkflowStep = (workflow: WorkflowRecording, step: PreviewAutomation
     appendWorkflowStep(workflow, step);
     return;
   }
-  const url = ServerBrowserPage.withoutDataPayload(step.url).slice(0, 2048);
+  const url = workflowSafeUrl(ServerBrowserPage.withoutDataPayload(step.url)).slice(0, 2048);
   if (!url || url === workflow.lastUrl) return;
   workflow.lastUrl = url;
   appendWorkflowStep(workflow, { ...step, url });
@@ -446,12 +474,11 @@ const coalesceWorkflowInputSteps = (steps: ReadonlyArray<PreviewAutomationWorkfl
   return coalesced;
 };
 
-const redactWorkflowStep = (step: PreviewAutomationWorkflowStep) => {
-  if (step.action !== "input" || step.value === undefined) return step;
-  const markers = [step.ariaLabel, step.placeholder, step.dataTestId, step.selector];
-  if (!markers.some((marker) => marker !== undefined && WORKFLOW_SENSITIVE_FIELD.test(marker)))
-    return step;
-  return { ...step, value: REDACTED_PASSWORD_VALUE };
+/** The server's own guard: whatever the page sent, no typed value or URL secret is kept. */
+const redactWorkflowStep = (step: PreviewAutomationWorkflowStep): PreviewAutomationWorkflowStep => {
+  const url = workflowSafeUrl(step.url);
+  if (step.action !== "input" || step.value === undefined) return { ...step, url };
+  return { ...step, url, value: RUN_TIME_PLACEHOLDER };
 };
 
 const asRecord = (value: unknown): Record<string, unknown> | null =>
@@ -520,7 +547,7 @@ export function createWorkflowRecorder(page: Page, cdp: CDPSession) {
         executionContextId: undefined,
         frameId: undefined,
         startedAt: new Date().toISOString(),
-        startUrl: ServerBrowserPage.withoutDataPayload(page.url()).slice(0, 2048),
+        startUrl: workflowSafeUrl(ServerBrowserPage.withoutDataPayload(page.url())).slice(0, 2048),
         lastUrl: ServerBrowserPage.withoutDataPayload(page.url()).slice(0, 2048),
         steps,
         onBinding,

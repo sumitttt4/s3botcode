@@ -981,7 +981,7 @@ it.effect("workflow recorder extracts accessible names from spa labelling patter
   ).pipe(Effect.provide(layer)),
 );
 
-it.effect("workflow recorder redacts password otp api-key token and card secrets", () =>
+it.effect("workflow recorder keeps no password otp api-key token or card value", () =>
   Effect.scoped(
     Effect.gen(function* () {
       const { source, bindingName } = yield* startMockWorkflow();
@@ -1018,7 +1018,7 @@ it.effect("workflow recorder redacts password otp api-key token and card secrets
 
       expect(harness.emitted).toHaveLength(cases.length);
       expect(harness.emitted.map(({ step }) => step.value)).toEqual(
-        cases.map(() => "<REDACTED_PASSWORD>"),
+        cases.map(() => "{{ask at run time}}"),
       );
       const serialized = JSON.stringify(harness.emitted);
       for (const { secret } of cases) expect(serialized).not.toContain(secret);
@@ -1049,8 +1049,9 @@ it.effect("workflow recorder coalesces repeated edits into one final input step"
         action: "input",
         event: "change",
         selector: 'input[name="email"]',
-        value: "hello@example.com",
+        value: "{{ask at run time}}",
       });
+      expect(JSON.stringify(harness.emitted)).not.toContain("hello");
       harness.teardown();
       expect(harness.emitted).toHaveLength(1);
     }),
@@ -1148,29 +1149,31 @@ it.effect(
           event: "change",
           ariaLabel: "Email",
           selector: 'input[name="email"]',
-          value: "hello@example.com",
+          value: "{{ask at run time}}",
         });
         expect(stopped.steps[1]).toMatchObject({
           action: "input",
           ariaLabel: "Password",
-          value: "<REDACTED_PASSWORD>",
+          value: "{{ask at run time}}",
         });
         expect(stopped.steps.slice(2)).toEqual([
           expect.objectContaining({ action: "navigate", url: "https://spa.test/inbox" }),
           expect.objectContaining({ action: "navigate", url: startUrl }),
         ]);
+        // The page sent raw values here; the server keeps none of them.
         expect(JSON.stringify(stopped)).not.toContain("correct horse battery staple");
+        expect(JSON.stringify(stopped)).not.toContain("hello@example.com");
         expect(stopped.markdown).toContain("# Browser workflow");
         expect(stopped.markdown).toContain(`- Start URL: \`${startUrl}\``);
         expect(stopped.markdown).toContain("- Steps recorded: 4");
         expect(stopped.markdown).toContain(
-          "Run each step with `preview_act`, except Navigate steps with `preview_navigate`; pause and ask the user if `<REDACTED_PASSWORD>`, login, or 2FA is encountered.",
+          "Each `{{ask at run time}}` is a value the recorder did not keep: ask the user for it",
         );
         expect(stopped.markdown).toContain(
-          '1. Type `hello@example.com` in `Email` (locator: `input[name="email"]`)',
+          '1. Type `{{ask at run time}}` in `Email` (locator: `input[name="email"]`)',
         );
         expect(stopped.markdown).toContain(
-          '2. Type `<REDACTED_PASSWORD>` in `Password` (locator: `input[type="password"]`)',
+          '2. Type `{{ask at run time}}` in `Password` (locator: `input[type="password"]`)',
         );
         expect(stopped.markdown).toContain("3. Navigate to `https://spa.test/inbox`");
         expect(cdp.send.mock.calls.some(([method]) => method === "Runtime.removeBinding")).toBe(
@@ -1186,6 +1189,95 @@ it.effect(
           })
           .pipe(Effect.flip);
         expect(inactive.message).toContain("No Show Me recording is active");
+      }),
+    ).pipe(Effect.provide(layer)),
+);
+
+// The recorder must not guess what is secret: these fields carry no password, otp or card markers,
+// yet nothing typed into them may reach the saved playbook, the recorded steps or the logs.
+const formRecordingCases = {
+  login: {
+    startUrl: "https://shop.test/signin?session=sess-qwerty-777&next=%2Faccount",
+    fields: [
+      { tagName: "input", attributes: { name: "user", type: "text" }, value: "alice.zebra" },
+      { tagName: "input", attributes: { name: "pw", type: "password" }, value: "hunter-two-x" },
+      { tagName: "input", attributes: { name: "code", type: "text" }, value: "code-xyz-881" },
+    ],
+  },
+  payment: {
+    startUrl: "https://shop.test/checkout#token=tok-abc-552",
+    fields: [
+      { tagName: "input", attributes: { name: "holder" }, value: "Alice Zebra" },
+      { tagName: "input", attributes: { name: "field_7" }, value: "4111-1111-1111-1111" },
+      { tagName: "select", attributes: { name: "exp_month" }, value: "month-nov-11" },
+      { tagName: "input", attributes: { name: "field_9" }, value: "cvc-three-919" },
+      { tagName: "textarea", attributes: { name: "notes" }, value: "leave at back door 42" },
+    ],
+  },
+} as const;
+
+it.effect.each(Object.entries(formRecordingCases))(
+  "a recorded %s form keeps no typed value in steps, playbook or logs",
+  ([, { startUrl, fields }]) =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        using consoleLog = vi.spyOn(console, "log").mockImplementation(() => undefined);
+        using consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+        using consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+        const { broker, tabId, cdp, bindingName, token, source } =
+          yield* startMockWorkflow(startUrl);
+        const harness = workflowRecorderHarness(source, bindingName);
+        harness.location.href = startUrl;
+        const document = workflowFakeDocument();
+        for (const field of fields) {
+          const element = workflowFakeElement(document, {
+            tagName: field.tagName,
+            attributes: field.attributes,
+          });
+          element.value = field.value;
+          // Clicking a filled field must not label the click with its text either.
+          element.textContent = field.value;
+          (element as { innerText?: string }).innerText = field.value;
+          harness.fire("input", element);
+          harness.fire("click", element);
+        }
+        harness.fire("submit", workflowFakeElement(document, { tagName: "form" }));
+
+        // Everything the page script emitted goes through the server exactly as in a live tab.
+        for (const { step } of harness.emitted)
+          yield* Effect.promise(() =>
+            cdp.emitAsync("Runtime.bindingCalled", {
+              name: bindingName,
+              payload: JSON.stringify({ token, step }),
+            }),
+          );
+        const stopped = yield* broker.invoke<PreviewAutomationWorkflowResult>({
+          scope,
+          tabId,
+          operation: "workflowStop",
+          input: {},
+        });
+        harness.teardown();
+
+        const inputs = stopped.steps.filter((step) => step.action === "input");
+        expect(inputs).toHaveLength(fields.length);
+        for (const step of inputs) expect(step.value).toBe("{{ask at run time}}");
+        expect(stopped.markdown).toContain("Type `{{ask at run time}}`");
+
+        const secrets = [...fields.map((field) => field.value), "sess-qwerty-777", "tok-abc-552"];
+        const surfaces = {
+          emitted: JSON.stringify(harness.emitted),
+          steps: JSON.stringify(stopped.steps),
+          playbook: stopped.markdown,
+          logs: JSON.stringify([
+            consoleLog.mock.calls,
+            consoleError.mock.calls,
+            consoleWarn.mock.calls,
+          ]),
+        };
+        for (const [surface, text] of Object.entries(surfaces))
+          for (const secret of secrets)
+            expect(text, `${secret} leaked into ${surface}`).not.toContain(secret);
       }),
     ).pipe(Effect.provide(layer)),
 );
