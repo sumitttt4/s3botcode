@@ -40,8 +40,9 @@ the app shows no separate Gemini CLI tile. Antigravity is not the Gemini CLI.
 - A routine on a provider whose unattended use is not confirmed allowed is blocked with a plain notice. Never a silent fallback to another provider or a paid route.
 - Free OpenCode models show the limit and data-use text above.
 
-## Open decision
+## Owner's decision (2026-11-29)
 
-Two findings make planned uses disallowed: Claude Code with a subscription login, and Antigravity
-with a Google account sign-in, inside this app. Section 5(b) of the build brief requires the owner
-to decide before provider-dependent features ship.
+**Warn, let the user choose.** Claude Code with a subscription login and Antigravity with a Google
+account sign-in stay available for **interactive** threads, behind a plain warning that quotes the
+provider's terms; the user accepts the risk. Bot routines, schedules and webhooks on any route whose
+unattended use is not confirmed allowed stay **blocked**, whatever the user chooses.
