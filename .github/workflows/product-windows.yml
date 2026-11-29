@@ -97,3 +97,30 @@ jobs:
           name: windows-smoke-report
           path: ${{ runner.temp }}/windows-smoke.json
           if-no-files-found: warn
+
+      - name: Collect the launched app's logs
+        if: failure()
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP "smoke-logs"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Get-ChildItem "$env:RUNNER_TEMP\r3-smoke-profile-*" -Directory | ForEach-Object {
+            $profile = $_.FullName
+            Get-ChildItem $profile -Recurse -Force -File -ErrorAction SilentlyContinue |
+              Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 400 |
+              Set-Content (Join-Path $out "$($_.Name)-tree.txt")
+            Get-ChildItem $profile -Recurse -Force -File -Include *.log,*.json,*.txt -ErrorAction SilentlyContinue |
+              Where-Object { $_.Length -lt 5MB -and $_.FullName -notmatch '\\(Cache|Code Cache|GPUCache)\\' } |
+              ForEach-Object {
+                $relative = $_.FullName.Substring($profile.Length).TrimStart('\') -replace '[\\/:]', '__'
+                Copy-Item $_.FullName (Join-Path $out "$($_.Name)--$relative")
+              }
+          }
+
+      - name: Upload the launched app's logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-smoke-logs
+          path: ${{ runner.temp }}/smoke-logs
+          if-no-files-found: warn
