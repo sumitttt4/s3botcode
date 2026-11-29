@@ -50,6 +50,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # The build scripts spawn Vite+ as `vp`, which lives in the workspace's node_modules/.bin.
+      - name: Put workspace binaries on PATH
+        shell: pwsh
+        run: Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $PWD "node_modules\.bin")
+
       - name: Typecheck
         run: pnpm typecheck
 
