@@ -1,6 +1,7 @@
 import type { BotAvatar } from "@t3tools/contracts";
 import { msg } from "gt-react";
 import { BotIcon } from "lucide-react";
+import { PIXEL_BOT_SIZE, pixelBot } from "@t3tools/shared/pixelBot";
 import { createElement } from "react";
 
 import { lucideIconByName } from "~/lib/lucideIconByName";
@@ -125,6 +126,23 @@ export function BotAvatarBadge({
 }) {
   const color = resolveBotAvatarColor(avatar.color);
   const icon = avatar.kind === "icon" ? lucideIconByName(avatar.value) : undefined;
+  if (avatar.kind === "pixel") {
+    return (
+      <span
+        role={decorative ? undefined : "img"}
+        aria-hidden={decorative || undefined}
+        aria-label={decorative ? undefined : label}
+        className={cn(
+          "inline-flex shrink-0 select-none items-center justify-center",
+          SIZE_CLASS_NAMES[size],
+          PIXEL_COLOR_CLASS_NAMES[color],
+          className,
+        )}
+      >
+        <PixelBotArt seed={avatar.value} />
+      </span>
+    );
+  }
   return (
     <span
       role={decorative ? undefined : "img"}
@@ -149,5 +167,36 @@ export function BotAvatarBadge({
         <BotIcon aria-hidden className={ICON_SIZE_CLASS_NAMES[size]} />
       )}
     </span>
+  );
+}
+
+/** The figure alone, in the bot's colour: no coin behind it. */
+const PIXEL_COLOR_CLASS_NAMES: Record<BotAvatarSemanticColor, string> = {
+  accent: "text-foreground",
+  info: "text-info",
+  success: "text-success",
+  warning: "text-warning",
+  error: "text-error",
+  neutral: "text-muted-foreground",
+};
+
+function PixelBotArt({ seed }: { readonly seed: string }) {
+  const { cells } = pixelBot(seed);
+  return (
+    <svg
+      aria-hidden
+      className="size-full"
+      shapeRendering="crispEdges"
+      viewBox={`0 0 ${PIXEL_BOT_SIZE} ${PIXEL_BOT_SIZE}`}
+    >
+      {cells.flatMap((row, y) =>
+        row.map((filled, x) =>
+          filled ? (
+            // oxlint-disable-next-line react/no-array-index-key -- a grid cell is its position.
+            <rect fill="currentColor" height={1} key={`${x}:${y}`} width={1} x={x} y={y} />
+          ) : null,
+        ),
+      )}
+    </svg>
   );
 }

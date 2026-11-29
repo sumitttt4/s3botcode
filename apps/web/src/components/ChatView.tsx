@@ -3556,6 +3556,7 @@ export default function ChatView(props: ChatViewProps) {
     <div
       ref={setWorkspaceLayoutElement}
       className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden bg-background"
+      data-backdrop-clear
     >
       {embedded ? null : (
         <DeviceSetupDialogHost
@@ -3667,6 +3668,7 @@ export default function ChatView(props: ChatViewProps) {
             <div
               {...conversationArea}
               className="relative flex min-h-0 flex-1 flex-col bg-background"
+              data-backdrop-clear
             >
               <WorkspaceMutationIdContext value={workspaceMutationId}>
                 <ThreadTimeline

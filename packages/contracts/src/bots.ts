@@ -35,7 +35,8 @@ const BotTitle = TrimmedNonEmptyString.check(Schema.isMaxLength(160));
 const BotSlug = TrimmedNonEmptyString.check(Schema.isPattern(/^[a-z0-9][a-z0-9-_]{0,63}$/));
 
 export const BotAvatar = Schema.Struct({
-  kind: Schema.Literals(["icon", "emoji", "monogram"]),
+  /** `pixel` draws a generated pixel bot from `value` as its seed. */
+  kind: Schema.Literals(["icon", "emoji", "monogram", "pixel"]),
   value: TrimmedNonEmptyString.check(Schema.isMaxLength(128)),
   color: TrimmedNonEmptyString.check(Schema.isMaxLength(64)),
 });

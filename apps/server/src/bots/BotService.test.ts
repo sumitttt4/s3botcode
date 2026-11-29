@@ -85,7 +85,11 @@ it.effect("creates bots with normalized unique handles and synced identity memor
         rolePrompt: "Be careful.",
       });
       assert.equal(created.handle, "research-bot");
-      assert.equal(created.avatar.kind, "monogram");
+      assert.deepStrictEqual(created.avatar, {
+        kind: "pixel",
+        value: "research-bot",
+        color: "blue",
+      });
       assert.isTrue(created.memoryRoot.startsWith(config.stateDir));
       assert.equal((yield* memory.readFile(created, "IDENTITY.md"))?.content, "Be careful.");
       assert.equal((yield* memory.readFile(created, "MEMORY.md"))?.content, "");

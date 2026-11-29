@@ -10,6 +10,7 @@ import type {
 } from "@t3tools/contracts";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { msg, T, useGT, useMessages } from "gt-react";
+import { Shuffle } from "lucide-react";
 import { createElement, useState } from "react";
 
 import { cn } from "~/lib/utils";
@@ -129,6 +130,9 @@ function slugifyBotHandle(value: string): string {
     .replace(/[-_]+$/, "");
 }
 
+/** A fresh seed for a new pixel bot face. */
+const newPixelBotSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]!.toString(36);
+
 function botMonogram(name: string): string {
   return (
     name
@@ -210,10 +214,10 @@ function BotEditorBody({
   const [description, setDescription] = useState(initialBot?.description ?? "");
   const [rolePrompt, setRolePrompt] = useState(initialBot?.rolePrompt ?? PERSONA_PRESETS[0].prompt);
   const [avatarKind, setAvatarKind] = useState<BotAvatar["kind"]>(
-    initialBot?.avatar.kind ?? "monogram",
+    initialBot?.avatar.kind ?? "pixel",
   );
   const [avatarValue, setAvatarValue] = useState(
-    initialBot?.avatar.value ?? botMonogram(initialBot?.name ?? ""),
+    () => initialBot?.avatar.value ?? newPixelBotSeed(),
   );
   const [avatarValueTouched, setAvatarValueTouched] = useState(mode === "edit");
   const [avatarColor, setAvatarColor] = useState(
@@ -247,8 +251,8 @@ function BotEditorBody({
     setHandleTouched(false);
     setTitle(hatch ? gt("Bot designer") : "");
     setDescription(hatch ? gt("Designs bots and reviews the fleet for friction and waste.") : "");
-    setAvatarKind(hatch ? "icon" : "monogram");
-    setAvatarValue(hatch ? "flask-conical" : botMonogram(""));
+    setAvatarKind(hatch ? "icon" : "pixel");
+    setAvatarValue(hatch ? "flask-conical" : newPixelBotSeed());
     setAvatarColor(hatch ? "success" : "accent");
     setAvatarValueTouched(false);
   };
@@ -263,7 +267,13 @@ function BotEditorBody({
     setAvatarKind(kind);
     if (avatarValueTouched) return;
     setAvatarValue(
-      kind === "emoji" ? AVATAR_EMOJIS[0] : kind === "icon" ? "bot" : botMonogram(name),
+      kind === "emoji"
+        ? AVATAR_EMOJIS[0]
+        : kind === "icon"
+          ? "bot"
+          : kind === "pixel"
+            ? newPixelBotSeed()
+            : botMonogram(name),
     );
   };
 
@@ -472,11 +482,19 @@ function BotEditorBody({
                   value={[avatarKind]}
                   onValueChange={(next) => {
                     const value = next[0];
-                    if (value === "icon" || value === "emoji" || value === "monogram") {
+                    if (
+                      value === "pixel" ||
+                      value === "icon" ||
+                      value === "emoji" ||
+                      value === "monogram"
+                    ) {
                       updateAvatarKind(value);
                     }
                   }}
                 >
+                  <Toggle value="pixel">
+                    <T>Pixel</T>
+                  </Toggle>
                   <Toggle value="icon">
                     <T>Icon</T>
                   </Toggle>
@@ -505,7 +523,20 @@ function BotEditorBody({
                   </button>
                 ))}
               </div>
-              {avatarKind === "icon" ? (
+              {avatarKind === "pixel" ? (
+                <Button
+                  onClick={() => {
+                    setAvatarValueTouched(true);
+                    setAvatarValue(newPixelBotSeed());
+                  }}
+                  size="xs"
+                  type="button"
+                  variant="outline"
+                >
+                  <Shuffle aria-hidden />
+                  <T>Another one</T>
+                </Button>
+              ) : avatarKind === "icon" ? (
                 <div className="flex flex-wrap gap-1.5" role="group" aria-label={gt("Avatar icon")}>
                   {AVATAR_ICONS.map((iconName) => {
                     const icon = lucideIconByName(iconName);

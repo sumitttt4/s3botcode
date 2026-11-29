@@ -1,3 +1,4 @@
+import { BackdropSettingRow } from "~/r3/appearance/BackdropSettingRow";
 import type { CSSProperties } from "react";
 import { useState } from "react";
 import { msg, useGT, useMessages } from "gt-react";
@@ -175,6 +176,8 @@ export function AppearanceSettingsPanel() {
       </SettingsSection>
 
       <SettingsSection id="appearance-interface" title={gt("Interface")}>
+        <BackdropSettingRow {...searchableSetting("setting-backdrop")} />
+
         <SettingsRow
           {...searchableSetting("setting-appearance-contrast")}
           description={gt("Adjust the contrast of colors and borders across the interface.")}

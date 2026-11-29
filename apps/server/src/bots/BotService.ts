@@ -110,15 +110,6 @@ function normalizeBotHandle(value: string): string {
 const serviceError = (operation: string) => (cause: unknown) =>
   new BotServiceError({ operation, cause });
 
-const monogramFor = (name: string) => {
-  const letters = name
-    .match(/[\p{L}\p{N}]/gu)
-    ?.slice(0, 2)
-    .join("")
-    .toUpperCase();
-  return letters === undefined || letters === "" ? "B" : letters;
-};
-
 const isTerminalRunItem = (item: BotInboxItem) =>
   item.kind === "run_completed" || item.kind === "run_failed";
 
@@ -393,11 +384,7 @@ const make = Effect.gen(function* () {
         ...(input.description == null ? {} : { description: input.description }),
         rolePrompt,
         identityHash,
-        avatar: input.avatar ?? {
-          kind: "monogram",
-          value: monogramFor(input.name),
-          color: "blue",
-        },
+        avatar: input.avatar ?? { kind: "pixel", value: handle, color: "blue" },
         preferredModelSelection: input.preferredModelSelection ?? null,
         defaultRuntimeMode: input.defaultRuntimeMode ?? null,
         assignedProjectIds: input.assignedProjectIds ?? [],

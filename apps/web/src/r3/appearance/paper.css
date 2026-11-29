@@ -1,0 +1,90 @@
+/* ProductName's own look: ink on warm paper, and ink on pure black. It overrides only the stock
+   tokens, so a built-in or custom theme picked in Settings still wins (it sets inline values). */
+:root {
+  --background: #f6f3ec;
+  --foreground: #1b1a17;
+  --card: #fbfaf6;
+  --card-foreground: var(--foreground);
+  --popover: #fdfcf9;
+  --popover-foreground: var(--foreground);
+  --primary: #1b1a17;
+  --primary-foreground: #f6f3ec;
+  --secondary: #efebe2;
+  --secondary-foreground: var(--foreground);
+  --muted: #efebe2;
+  --muted-foreground: #6d685e;
+  --accent: #ebe6db;
+  --accent-foreground: var(--foreground);
+  --message-surface: #e9e4d8;
+  --border: #e2ddd1;
+  --input: #d5cfc1;
+  --ring: #1b1a17;
+  --update: #1b1a17;
+  --update-foreground: #1b1a17;
+  --sidebar: #f0ece3;
+  --sidebar-control-surface: #e8e3d8;
+  --sidebar-row-hover: #ebe6db;
+  --sidebar-row-active: #fbfaf6;
+  --sidebar-row-selected: #fbfaf6;
+  --code-background: #f1ede4;
+  --terminal-background: #f6f3ec;
+}
+
+[data-app-sidebar] {
+  --background: #f6f3ec;
+  --foreground: #1b1a17;
+  --card: #fbfaf6;
+  --card-foreground: #1b1a17;
+  --accent: #ebe6db;
+  --accent-foreground: #1b1a17;
+  --muted: #efebe2;
+  --muted-foreground: #6d685e;
+  --border: #e2ddd1;
+  --input: #d5cfc1;
+  --sidebar: #f0ece3;
+  --sidebar-foreground: #1b1a17;
+  --sidebar-muted-foreground: #6d685e;
+  --sidebar-control-surface: #e8e3d8;
+  --sidebar-row-hover: #ebe6db;
+  --sidebar-row-active: #fbfaf6;
+  --sidebar-row-selected: #fbfaf6;
+  --sidebar-border: #e2ddd1;
+}
+
+:root.dark {
+  --background: #000;
+  --foreground: #f2f2f0;
+  --card: #0b0b0b;
+  --popover: #0e0e0e;
+  --surface-raised: #0b0b0b;
+  --primary: #f2f2f0;
+  --primary-foreground: #000;
+  --ring: #f2f2f0;
+  --update: #f2f2f0;
+  --update-foreground: #f2f2f0;
+  --message-surface: #151515;
+  --code-background: #0b0b0b;
+  --terminal-background: #000;
+}
+
+.dark [data-app-sidebar],
+[data-app-sidebar].dark {
+  --background: #000;
+  --card: #000;
+  --muted: #0a0a0a;
+  --sidebar: #000;
+}
+
+/* A background drawn behind the main area (Settings > Appearance > Background). The areas that
+   would paint over it go clear; cards, messages, the composer and the sidebar stay solid. */
+html[data-backdrop] main[data-slot="sidebar-inset"],
+html[data-backdrop] [data-backdrop-clear] {
+  background-color: transparent;
+  background-image: none;
+}
+
+/* Content above the backdrop. */
+html[data-backdrop] [data-slot="sidebar-wrapper"] {
+  position: relative;
+  z-index: 1;
+}

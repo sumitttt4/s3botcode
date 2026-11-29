@@ -503,6 +503,10 @@
       "types": "./src/branding.ts",
       "import": "./src/branding.ts"
     },
+    "./pixelBot": {
+      "types": "./src/r3/pixelBot.ts",
+      "import": "./src/r3/pixelBot.ts"
+    },
     "./recordedPlaybook": {
       "types": "./src/r3/recordedPlaybook.ts",
       "import": "./src/r3/recordedPlaybook.ts"

@@ -361,6 +361,12 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("colors borders interface")],
   },
   {
+    id: "setting-backdrop",
+    title: msg("Background"),
+    to: "/settings/appearance",
+    searchTerms: [msg("backdrop shader paper dither dots grain texture wallpaper")],
+  },
+  {
     // Prefixed because the slider control already owns the `glass-opacity` id.
     id: "setting-glass-opacity",
     title: msg("Glass opacity"),

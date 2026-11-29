@@ -23,6 +23,10 @@ The visual direction draws on ideas from public screenshots of DuskBot (https://
 
 The placeholder icon in `assets/product/` is original artwork drawn from shapes in code by `scripts/product/make-placeholder-icons.py`.
 
+## Backgrounds and bot faces
+
+The optional backgrounds (Settings → Appearance → Background) are drawn with **Paper Shaders** (`@paper-design/shaders` and `@paper-design/shaders-react`, Apache License 2.0), rendered as one still frame. Its NOTICE reads: "Paper Shaders. Copyright 2026 Paper. Powered by Paper Shaders: https://shaders.paper.design". The pixel bot faces are generated from a seed by `packages/shared/src/r3/pixelBot.ts`; no artwork from DuskBot or any other project is used.
+
 ## Fonts
 
 The interface font is **Manrope** (Copyright 2018 The Manrope Project Authors), bundled through `@fontsource-variable/manrope` and licensed under the SIL Open Font License 1.1; the license text ships in that package and is listed in the app's third-party notices.
