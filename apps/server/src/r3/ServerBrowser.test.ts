@@ -34,6 +34,7 @@ import * as Manager from "../preview/Manager.ts";
 import * as PreviewAgentActivity from "../preview/PreviewAgentActivity.ts";
 import * as ServerBrowser from "../preview/ServerBrowser.ts";
 import * as PreviewBrowser from "../preview/PreviewBrowser.ts";
+import { recordedStepsFromPlaybook } from "@t3tools/shared/recordedPlaybook";
 
 vi.mock("../preview/ServerBrowserContexts.ts", () => ({
   presentAsChrome: async () => {},
@@ -1263,6 +1264,8 @@ it.effect.each(Object.entries(formRecordingCases))(
         expect(inputs).toHaveLength(fields.length);
         for (const step of inputs) expect(step.value).toBe("{{ask at run time}}");
         expect(stopped.markdown).toContain("Type `{{ask at run time}}`");
+        // The saved playbook carries the same placeholder-only steps for replay.
+        expect(recordedStepsFromPlaybook(stopped.markdown)).toEqual(stopped.steps);
 
         const secrets = [...fields.map((field) => field.value), "sess-qwerty-777", "tok-abc-552"];
         const surfaces = {

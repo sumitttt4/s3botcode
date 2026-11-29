@@ -276,7 +276,9 @@ export function BotBrowserTab(props: BotBrowserTabProps) {
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {props.recording.stepCount === undefined
-                    ? gt("Perform the workflow once. Password values are redacted.")
+                    ? gt(
+                        "Perform the workflow once. Typed values are not kept; you give them when you replay it.",
+                      )
                     : gt(
                         "{count, plural, one {{count} step captured} other {{count} steps captured}}",
                         {

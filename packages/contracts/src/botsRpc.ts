@@ -47,6 +47,8 @@ import {
   BotWorkflowStartResult,
   BotWorkflowStopInput,
   BotWorkflowStopResult,
+  BotWorkflowReplayStepInput,
+  BotWorkflowReplayStepResult,
   BotSettingsGetInput,
   BotSettingsUpdateInput,
   BotSettingsResult,
@@ -77,6 +79,7 @@ export const BOT_WS_METHODS = {
   botsConnectedAppsConfigure: "bots.connectedApps.configure",
   botsWorkflowStart: "bots.workflowStart",
   botsWorkflowStop: "bots.workflowStop",
+  botsWorkflowReplayStep: "bots.workflowReplayStep",
   botsSettingsGet: "bots.settings.get",
   botsSettingsUpdate: "bots.settings.update",
 } as const;
@@ -228,6 +231,12 @@ const WsBotsWorkflowStopRpc = Rpc.make(BOT_WS_METHODS.botsWorkflowStop, {
   error: BotRpcError,
 });
 
+const WsBotsWorkflowReplayStepRpc = Rpc.make(BOT_WS_METHODS.botsWorkflowReplayStep, {
+  payload: BotWorkflowReplayStepInput,
+  success: BotWorkflowReplayStepResult,
+  error: BotRpcError,
+});
+
 const WsBotsSettingsGetRpc = Rpc.make(BOT_WS_METHODS.botsSettingsGet, {
   payload: BotSettingsGetInput,
   success: BotSettingsResult,
@@ -265,6 +274,7 @@ export const BOT_RPCS = [
   WsBotsConnectedAppsConfigureRpc,
   WsBotsWorkflowStartRpc,
   WsBotsWorkflowStopRpc,
+  WsBotsWorkflowReplayStepRpc,
   WsBotsSettingsGetRpc,
   WsBotsSettingsUpdateRpc,
 ] as const;

@@ -1,5 +1,9 @@
 // @effect-diagnostics nodeBuiltinImport:off globalDate:off - Playwright callbacks run outside the Effect runtime.
 import type { PreviewAutomationWorkflowStep } from "@t3tools/contracts";
+import {
+  RECORDED_PLAYBOOK_PLACEHOLDER,
+  recordedStepsBlock,
+} from "@t3tools/shared/recordedPlaybook";
 import { constVoid } from "effect/Function";
 import * as NodeCrypto from "node:crypto";
 import type { CDPSession, Frame, Page } from "playwright-core";
@@ -13,7 +17,7 @@ const WORKFLOW_WORLD = "t3-preview-workflow";
  * recorder never guesses what is secret. The user supplies the value at replay, or edits the
  * saved playbook to store a value they consider safe.
  */
-const RUN_TIME_PLACEHOLDER = "{{ask at run time}}";
+const RUN_TIME_PLACEHOLDER = RECORDED_PLAYBOOK_PLACEHOLDER;
 
 /** `value` with query and key=value fragment values, and any credentials, replaced. */
 const workflowSafeUrl = (value: string): string => {
@@ -423,6 +427,14 @@ const workflowMarkdown = (
     "",
     ...(lines.length > 0 ? lines : ["No steps were recorded."]),
     "",
+    ...(steps.length > 0
+      ? [
+          "The block below lets the app replay these steps with the user watching. Leave it as it is.",
+          "",
+          recordedStepsBlock(steps),
+          "",
+        ]
+      : []),
   ].join("\n");
 };
 

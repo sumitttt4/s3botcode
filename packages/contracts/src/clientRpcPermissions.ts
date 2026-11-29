@@ -129,6 +129,7 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.botsHandoffsCreate]: AuthOrchestrationOperateScope,
   [WS_METHODS.botsWorkflowStart]: AuthOrchestrationOperateScope,
   [WS_METHODS.botsWorkflowStop]: AuthOrchestrationOperateScope,
+  [WS_METHODS.botsWorkflowReplayStep]: AuthOrchestrationOperateScope,
   [WS_METHODS.botsSettingsGet]: AuthOrchestrationReadScope,
   [WS_METHODS.botsSettingsUpdate]: AuthOrchestrationOperateScope,
 } as const;

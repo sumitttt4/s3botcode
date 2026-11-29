@@ -13,6 +13,7 @@ import {
   ScheduledTaskId,
   type ScheduledTaskUpsertInput,
   ThreadId,
+  type OrchestrationV2ServerCommand,
   type OrchestrationV2ThreadShell,
   DEFAULT_SERVER_SETTINGS,
 } from "@t3tools/contracts";
@@ -116,6 +117,8 @@ const harness = (input?: {
   };
   readonly routines?: Map<ScheduledTaskId, ScheduledTaskUpsertInput>;
   readonly appCalls?: Array<string>;
+  readonly dispatched?: Array<OrchestrationV2ServerCommand>;
+  readonly sourceRuns?: ReadonlyArray<unknown>;
 }) => {
   const bots = [...(input?.bots ?? [bot(botId, "ada"), bot(targetBotId, "worker", mainThreadId)])];
   const factoryThread = input?.factoryThread;
@@ -255,6 +258,21 @@ const harness = (input?: {
       sendToThread: (send) => {
         input?.sent?.push(send);
         return Effect.succeed({ delivery: "started", message: { attachments: [] } } as never);
+      },
+      getThreadRecords: () => Effect.succeed({ runs: input?.sourceRuns ?? [] } as never),
+      dispatch: (command) => {
+        input?.dispatched?.push(command);
+        return Effect.succeed({
+          storedEvents: [
+            {
+              event: {
+                type: "run.created",
+                threadId: ThreadId.make("thread:nested"),
+                payload: { id: RunId.make("run:nested") },
+              },
+            },
+          ],
+        } as never);
       },
     }),
     Layer.mock(ProjectionStore.ProjectionStoreV2)({
@@ -752,5 +770,50 @@ it.effect("bot_handoff sends to the target bot main thread and starts the handof
     assert.equal(sent.length, 1);
     assert.equal(sent[0]?.threadId, mainThreadId);
     assert.include(sent[0]?.text, "Finish the migration");
+  }),
+);
+
+it.effect("bot_handoff from the bot's running turn nests the target's thread under it", () =>
+  Effect.gen(function* () {
+    const sent: Array<ThreadManagement.ThreadManagementSendInput> = [];
+    const dispatched: Array<OrchestrationV2ServerCommand> = [];
+    const source = {
+      ...shell(sourceThreadId),
+      providerInstanceId: modelSelection.instanceId,
+    } as OrchestrationV2ThreadShell;
+    const result = yield* callTool<{ targetThreadId: string; status: string }>(
+      harness({
+        sent,
+        dispatched,
+        factoryThread: source,
+        sourceRuns: [
+          {
+            id: runId,
+            status: "running",
+            ordinal: 1,
+            rootNodeId: "node:root",
+            providerInstanceId: modelSelection.instanceId,
+          },
+        ],
+      }),
+      "bot_handoff",
+      {
+        fromBotId: botId,
+        toBotId: targetBotId,
+        sourceThreadId,
+        prompt: "Review the migration",
+      },
+    );
+    assert.equal(result.targetThreadId, "thread:nested");
+    assert.equal(result.status, "working");
+    assert.equal(sent.length, 0);
+    const [command] = dispatched;
+    assert.equal(command?.type, "delegated_task.request");
+    if (command?.type !== "delegated_task.request") return;
+    assert.equal(command.parentThreadId, sourceThreadId);
+    assert.equal(command.parentRunId, runId);
+    assert.equal(command.managedByBotId, targetBotId);
+    assert.equal(command.runtimeMode, "approval-required");
+    assert.include(command.task, "Review the migration");
   }),
 );

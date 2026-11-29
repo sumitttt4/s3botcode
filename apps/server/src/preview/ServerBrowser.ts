@@ -3211,6 +3211,10 @@ const make = Effect.gen(function* () {
     }
     const agentSessionId = request.agentSessionId!;
 
+    // Show me records what the person does, so it starts and stops while they hold control.
+    if (request.operation === "workflowStart" || request.operation === "workflowStop") {
+      return tab.control.observe(() => executeTabOperation(tab, request, deadlineMs));
+    }
     if (
       readOnlyRequest(request) &&
       tab.control.agentId !== agentSessionId &&

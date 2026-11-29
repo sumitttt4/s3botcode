@@ -2,7 +2,12 @@ import { WS_METHODS, type BotId } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import type { Atom, AtomRegistry } from "effect/reactivity";
 
-import { configureBotConnectedApp, startBotWorkflow, stopBotWorkflow } from "../rpc/client.ts";
+import {
+  configureBotConnectedApp,
+  replayBotWorkflowStep,
+  startBotWorkflow,
+  stopBotWorkflow,
+} from "../rpc/client.ts";
 
 import type { EnvironmentRegistry } from "../connection/registry.ts";
 import {
@@ -203,6 +208,13 @@ export function createBotEnvironmentAtoms<R, E>(
       label: "environment-data:bots:workflow-stop",
       tag: WS_METHODS.botsWorkflowStop,
       execute: (input) => stopBotWorkflow(input),
+      scheduler: commandScheduler,
+      concurrency: serialPerEnvironment,
+    }),
+    workflowReplayStep: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:workflow-replay-step",
+      tag: WS_METHODS.botsWorkflowReplayStep,
+      execute: (input) => replayBotWorkflowStep(input),
       scheduler: commandScheduler,
       concurrency: serialPerEnvironment,
     }),

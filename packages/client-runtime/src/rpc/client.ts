@@ -603,6 +603,10 @@ export const startBotWorkflow = (input: EnvironmentRpcInput<typeof WS_METHODS.bo
 export const stopBotWorkflow = (input: EnvironmentRpcInput<typeof WS_METHODS.botsWorkflowStop>) =>
   requestGuarded(WS_METHODS.botsWorkflowStop, input);
 
+export const replayBotWorkflowStep = (
+  input: EnvironmentRpcInput<typeof WS_METHODS.botsWorkflowReplayStep>,
+) => requestGuarded(WS_METHODS.botsWorkflowReplayStep, input);
+
 export const configureBotConnectedApp = (
   input: EnvironmentRpcInput<typeof WS_METHODS.botsConnectedAppsConfigure>,
 ) => requestGuarded(WS_METHODS.botsConnectedAppsConfigure, input);

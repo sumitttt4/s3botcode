@@ -14,6 +14,7 @@ import {
   type BotUpdateInput,
   type BotWorkflowStartInput,
   type BotWorkflowStopInput,
+  type BotWorkflowReplayStepInput,
   type ModelSelection,
   type PreviewAutomationWorkflowStartResult,
   type PreviewAutomationWorkflowResult,
@@ -46,6 +47,7 @@ import type * as McpProviderSessions from "@t3tools/provider-core/server/McpProv
 import type * as PreviewAutomationBroker from "../mcp/PreviewAutomationBroker.ts";
 import type * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
 import type * as ServerEnvironment from "../environment/ServerEnvironment.ts";
+import { workflowReplayAction } from "../r3/BrowserWorkflowReplay.ts";
 
 const isBotOperationError = Schema.is(BotOperationError);
 
@@ -305,7 +307,7 @@ export function makeBotsRpcHandlers(deps: {
   });
 
   const workflowScope = Effect.fn("BotsRpcHandlers.workflowScope")(function* (
-    input: BotWorkflowStartInput | BotWorkflowStopInput,
+    input: BotWorkflowStartInput | BotWorkflowStopInput | BotWorkflowReplayStepInput,
   ): Effect.fn.Return<McpInvocationContext.McpThreadInvocationScope, BotOperationError> {
     yield* requireBot(input.botId);
     const shell = yield* projections
@@ -356,7 +358,15 @@ export function makeBotsRpcHandlers(deps: {
       })
       .pipe(
         Effect.mapError(
-          operationError("Failed to record the browser workflow.", input.request.botId),
+          (cause) =>
+            new BotOperationError({
+              message:
+                cause instanceof Error && cause.message.length > 0
+                  ? `The browser could not record: ${cause.message}`
+                  : "Failed to record the browser workflow.",
+              botId: input.request.botId,
+              cause,
+            }),
         ),
       );
   });
@@ -636,6 +646,41 @@ export function makeBotsRpcHandlers(deps: {
           markdown: result.markdown,
         })),
       ),
+    [WS_METHODS.botsWorkflowReplayStep]: Effect.fn("BotsRpcHandlers.workflowReplayStep")(function* (
+      input: BotWorkflowReplayStepInput,
+    ) {
+      const scope = yield* workflowScope(input);
+      const action = workflowReplayAction(input.step, input.value);
+      if (typeof action === "string") {
+        return yield* new BotOperationError({ message: action, botId: input.botId });
+      }
+      // The typed value goes to this one browser action and is not logged or kept.
+      yield* previewAutomation
+        .invoke({
+          scope,
+          operation: action.operation,
+          input: action.input,
+          ...(input.tabId === undefined ? {} : { tabId: input.tabId }),
+        })
+        .pipe(
+          Effect.mapError(
+            (cause) =>
+              new BotOperationError({
+                message: `This step could not be run in the browser: ${
+                  cause instanceof Error && /human controls/i.test(cause.message)
+                    ? "you have control of the browser. Release control, then run the step again."
+                    : cause instanceof Error
+                      ? input.value
+                        ? cause.message.replaceAll(input.value, "{{ask at run time}}")
+                        : cause.message
+                      : "the page did not respond."
+                }`,
+                botId: input.botId,
+              }),
+          ),
+        );
+      return input.tabId === undefined ? {} : { tabId: input.tabId };
+    }),
     [WS_METHODS.botsSettingsGet]: (_input: Record<string, never>) =>
       bots.getSettings.pipe(
         Effect.map((settings) => ({ settings })),

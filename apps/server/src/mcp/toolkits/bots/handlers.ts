@@ -7,6 +7,7 @@ import { botDesignGuide } from "../../../bots/BotDesignGuide.ts";
 import * as BotMemoryService from "../../../bots/BotMemoryService.ts";
 import * as BotService from "../../../bots/BotService.ts";
 import * as BotStore from "../../../bots/BotStore.ts";
+import * as ThreadLaunch from "../../../orchestration-v2/ThreadLaunchService.ts";
 import * as ThreadMessageIntake from "../../../orchestration-v2/ThreadMessageIntake.ts";
 import * as ThreadManagement from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as ProjectionStore from "../../../orchestration-v2/ProjectionStore.ts";
@@ -295,6 +296,75 @@ export const layer = McpToolAccess.toLayer(BotsToolkit, {
           .pipe(Effect.mapError(handoffFailure));
         const text = handoffPrompt(fromBot, input.prompt, input.summary);
         const commandId = yield* newCommandId();
+        const targetRuntimeMode =
+          targetBot.defaultRuntimeMode === null
+            ? runtimeMode
+            : yield* resolveRuntimeMode(runtimeMode, targetBot.defaultRuntimeMode);
+        // A bot handing off from its own running turn starts the target's thread as a delegated
+        // task, so it nests under this thread and its result comes back here.
+        const parentRun =
+          scope.thread?.threadId === sourceShell.id
+            ? ThreadManagement.latestActiveRun(
+                yield* threads
+                  .getThreadRecords(sourceShell.id, ["runs"])
+                  .pipe(Effect.mapError(unavailable)),
+              )
+            : undefined;
+        if (
+          parentRun !== undefined &&
+          parentRun.rootNodeId !== null &&
+          parentRun.providerInstanceId === scope.thread?.providerInstanceId
+        ) {
+          const modelSelection = (yield* BotFactory.botModel(
+            targetBot,
+            sourceShell.projectId,
+            sourceShell.modelSelection,
+          ))!;
+          const nested = Effect.gen(function* () {
+            const result = yield* threads.dispatch({
+              type: "delegated_task.request",
+              createdBy: "agent",
+              creationSource: "mcp",
+              commandId,
+              parentThreadId: sourceShell.id,
+              parentRunId: parentRun.id,
+              parentNodeId: parentRun.rootNodeId!,
+              task: text,
+              title: botTitle(`@${targetBot.handle}: ${input.prompt}`, input.prompt),
+              modelSelection,
+              runtimeMode: targetRuntimeMode,
+              interactionMode,
+              managedByBotId: targetBot.id,
+              completionWake: "always",
+            });
+            const childRun = result.storedEvents.find(
+              (stored) =>
+                stored.event.type === "run.created" && stored.event.threadId !== sourceShell.id,
+            )?.event;
+            if (childRun?.type !== "run.created") return yield* unavailable();
+            if (childRun.payload.workspacePreparation !== undefined) {
+              const launches = yield* ThreadLaunch.ThreadLaunchService;
+              yield* launches.prepareRun({
+                commandId,
+                threadId: childRun.threadId,
+                runId: childRun.payload.id,
+              });
+            }
+            return childRun.threadId;
+          }).pipe(Effect.mapError(launchFailure));
+          const childThreadId = yield* nested.pipe(
+            Effect.tapError(() => handoffs.cancel(handoff.id).pipe(Effect.ignore)),
+          );
+          const started = yield* handoffs
+            .start(handoff.id, childThreadId)
+            .pipe(Effect.mapError(handoffFailure));
+          return {
+            handoffId: handoff.id,
+            targetBotId: targetBot.id,
+            targetThreadId: childThreadId,
+            status: started.status,
+          };
+        }
         const targetMessageId = MessageId.make(commandId);
         const liveMain =
           targetBot.mainThreadId === null
@@ -334,17 +404,13 @@ export const layer = McpToolAccess.toLayer(BotsToolkit, {
             projectId,
             sourceShell.modelSelection,
           ))!;
-          const startedRuntimeMode =
-            targetBot.defaultRuntimeMode === null
-              ? runtimeMode
-              : yield* resolveRuntimeMode(runtimeMode, targetBot.defaultRuntimeMode);
           yield* ThreadMessageIntake.launchThread({
             commandId,
             threadId: targetThreadId,
             projectId,
             title: botTitle(undefined, input.prompt),
             modelSelection,
-            runtimeMode: startedRuntimeMode,
+            runtimeMode: targetRuntimeMode,
             interactionMode,
             managedByBotId: targetBot.id,
             workspaceStrategy: { type: "root" },

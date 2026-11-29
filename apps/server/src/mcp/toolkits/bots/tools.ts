@@ -216,7 +216,7 @@ const BotListThreadsTool = Tool.make("bot_list_threads", {
 const BotHandoffTool = Tool.make("bot_handoff", {
   ...shared,
   description:
-    "Hand a task from one bot to another. Exactly one of `toBotId` or `toHandle` is required. The target bot receives it in its main thread or a new managed thread.",
+    "Hand a task from one bot to another. Exactly one of `toBotId` or `toHandle` is required. Called from the source thread's own running turn, the target bot's thread starts as a delegated task nested under that thread, and its result comes back there. Otherwise the target bot receives it in its main thread or a new managed thread.",
   parameters: Schema.Struct({
     environmentId: OrchestratorMcpEnvironmentTarget,
     fromBotId: BotHandoffCreateInput.fields.fromBotId,

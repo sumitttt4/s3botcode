@@ -1,6 +1,7 @@
-import type { BotPlaybook } from "@t3tools/contracts";
+import type { BotPlaybook, PreviewAutomationWorkflowStep } from "@t3tools/contracts";
+import { recordedStepsFromPlaybook } from "@t3tools/shared/recordedPlaybook";
 import { T, useGT, useLocale } from "gt-react";
-import { BookOpen, Clock3, Play, Plus, Save } from "lucide-react";
+import { BookOpen, Clock3, Play, Plus, Save, Video } from "lucide-react";
 import { useState } from "react";
 
 import { Alert, AlertDescription } from "~/components/ui/alert";
@@ -24,6 +25,10 @@ export interface BotPlaybooksTabProps {
     | undefined;
   readonly onRunPlaybook?: ((playbook: BotPlaybook) => void) | undefined;
   readonly onSchedulePlaybook?: ((playbook: BotPlaybook) => void) | undefined;
+  /** Replays a recorded playbook in the bot's browser while the user watches. */
+  readonly onReplay?:
+    | ((playbook: BotPlaybook, steps: ReadonlyArray<PreviewAutomationWorkflowStep>) => void)
+    | undefined;
 }
 
 interface PlaybookEditorDraft {
@@ -124,6 +129,8 @@ export function BotPlaybooksTab(props: BotPlaybooksTabProps) {
         content,
       }
     : null;
+  const recordedSteps =
+    activePlaybook === undefined ? null : recordedStepsFromPlaybook(activePlaybook.content);
 
   const updateDraft = (patch: Partial<PlaybookEditorDraft>) => {
     if (activeSlug === null) return;
@@ -360,6 +367,17 @@ export function BotPlaybooksTab(props: BotPlaybooksTabProps) {
               <Play aria-hidden />
               <T>Run now</T>
             </Button>
+            {recordedSteps !== null ? (
+              <Button
+                disabled={dirty || !props.onReplay}
+                onClick={() => activePlaybook && props.onReplay?.(activePlaybook, recordedSteps)}
+                size="sm"
+                variant="outline"
+              >
+                <Video aria-hidden />
+                <T>Replay</T>
+              </Button>
+            ) : null}
             <Button
               disabled={!effectivePlaybook || dirty || !props.onSchedulePlaybook}
               onClick={() => effectivePlaybook && props.onSchedulePlaybook?.(effectivePlaybook)}

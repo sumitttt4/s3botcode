@@ -14,6 +14,7 @@ import {
   type BotInboxItem,
   type BotMemoryFile,
   type BotPlaybook,
+  type PreviewAutomationWorkflowStep,
   type BotRecord,
   type BotUpdateInput,
   type BotWithLiveState,
@@ -89,6 +90,7 @@ import {
   useSaveBotPlaybook,
   useStartBotWorkflow,
   useStopBotWorkflow,
+  useReplayBotWorkflowStep,
   useToggleBotScheduledTask,
   useUpdateBot,
   useUpsertBotScheduledTask,
@@ -101,6 +103,10 @@ import { BotStatusDot } from "./BotStatusDot";
 import { withEffectiveBotActivity } from "./botActivity";
 import { BotPreferredModelPicker } from "./BotModelPicker";
 import { BotEditorDialog } from "./BotEditorDialog";
+import { useBotRecording, useBotRecordingStore } from "./botRecordingStore";
+import { BotPlaybookReplay } from "./BotPlaybookReplay";
+import { stepsForReplay } from "@t3tools/shared/recordedPlaybook";
+import { PreviewPanel } from "../preview/PreviewPanel";
 import {
   BotHandoffDialog,
   botHandoffTargetBots,
@@ -245,6 +251,7 @@ function BotWorkspace({
   const savePlaybook = useSaveBotPlaybook();
   const startWorkflow = useStartBotWorkflow();
   const stopWorkflow = useStopBotWorkflow();
+  const replayWorkflowStep = useReplayBotWorkflowStep();
   const upsertScheduledTask = useUpsertBotScheduledTask();
   const toggleScheduledTask = useToggleBotScheduledTask();
   const runScheduledTaskNow = useRunBotScheduledTaskNow();
@@ -259,12 +266,20 @@ function BotWorkspace({
   const [handoffDialogVersion, setHandoffDialogVersion] = useState(0);
   const [manageOpen, setManageOpen] = useState(false);
   const [manageTab, setManageTab] = useState<BotWorkspaceTabId>("threads");
-  const [recording, setRecording] = useState<BotShowMeRecordingState>({ status: "idle" });
+  const { state: recording, tabId: recordedTabId, browserOpen } = useBotRecording(bot.id);
+  const setRecording = (state: BotShowMeRecordingState) =>
+    useBotRecordingStore.getState().set(bot.id, { state });
   const [respondingIds, setRespondingIds] = useState<ReadonlySet<string>>(new Set());
   const [ensuredMainThreadId, setEnsuredMainThreadId] = useState<ThreadId | null>(null);
   const [mainThreadError, setMainThreadError] = useState<string | null>(null);
   const ensuringRef = useRef(false);
-  const recordingTabIdRef = useRef<string | null>(null);
+  const [replay, setReplay] = useState<{
+    readonly playbookId: BotPlaybook["id"];
+    readonly title: string;
+    readonly steps: ReadonlyArray<PreviewAutomationWorkflowStep>;
+  } | null>(null);
+  const setRecordedTabId = (tabId: string | null) =>
+    useBotRecordingStore.getState().set(bot.id, { tabId });
 
   const mainThreadId = bot.mainThreadId ?? ensuredMainThreadId;
   const mainThreadRef =
@@ -455,12 +470,27 @@ function BotWorkspace({
         });
       });
   };
+  // The chat here is embedded and has no browser panel, so the bot's tab opens beside it.
+  const showBotBrowser = (tabId: string) => {
+    if (mainThreadRef === null) return;
+    useRightPanelStore.getState().openBrowser(mainThreadRef, tabId);
+    useBotRecordingStore.getState().set(bot.id, { tabId, browserOpen: true });
+  };
+  const startReplay = (
+    playbook: BotPlaybook,
+    steps: ReadonlyArray<PreviewAutomationWorkflowStep>,
+  ) => {
+    setManageOpen(false);
+    setReplay({ playbookId: playbook.id, title: playbook.title, steps: stepsForReplay(steps) });
+    const tabId = recordingTabId().tabId;
+    if (tabId !== undefined) showBotBrowser(tabId);
+  };
   const openBrowserTab = (profileId: BrowserProfile["id"]) => {
     if (mainThreadRef === null) return;
     void openPreviewSession({ openPreview, threadRef: mainThreadRef, profileId }).then((result) => {
       if (result._tag === "Success") {
-        recordingTabIdRef.current = result.value.tabId;
-        useRightPanelStore.getState().openBrowser(mainThreadRef, result.value.tabId);
+        setRecordedTabId(result.value.tabId);
+        showBotBrowser(result.value.tabId);
         return;
       }
       if (!isAtomCommandInterrupted(result)) {
@@ -469,8 +499,35 @@ function BotWorkspace({
     });
   };
   const recordingTabId = () => {
-    const tabId = previewState.activeTabId ?? recordingTabIdRef.current ?? undefined;
+    // The tab shown beside the chat is the one the user demonstrates in.
+    const tabId = recordedTabId ?? previewState.activeTabId ?? undefined;
     return tabId === undefined || tabId.trim().length === 0 ? {} : { tabId };
+  };
+  const replayPlaybookStep = async (step: PreviewAutomationWorkflowStep, value?: string) => {
+    if (mainThreadId === null || mainThreadRef === null) {
+      throw new Error(gt("Open the bot's main thread first."));
+    }
+    let tabId = recordingTabId().tabId;
+    if (tabId === undefined) {
+      const opened = await openPreviewSession({
+        openPreview,
+        threadRef: mainThreadRef,
+        ...(bot.browserProfileId === null ? {} : { profileId: bot.browserProfileId }),
+      });
+      if (opened._tag !== "Success") throw squashAtomCommandFailure(opened);
+      tabId = opened.value.tabId;
+      setRecordedTabId(tabId);
+    }
+    showBotBrowser(tabId);
+    await unwrapBotCommandResult(
+      replayWorkflowStep({
+        botId: bot.id,
+        threadId: mainThreadId,
+        tabId,
+        step,
+        ...(value === undefined ? {} : { value }),
+      }),
+    );
   };
   const startShowMeRecording = async () => {
     if (mainThreadId === null) return;
@@ -479,8 +536,9 @@ function BotWorkspace({
       const result = await unwrapBotCommandResult(
         startWorkflow({ botId: bot.id, threadId: mainThreadId, ...recordingTabId() }),
       );
-      recordingTabIdRef.current = result.tabId;
+      setRecordedTabId(result.tabId);
       setRecording(botWorkflowRecordingStarted(result));
+      showBotBrowser(result.tabId);
     } catch (error) {
       setRecording({ status: "idle" });
       showActionError(gt("Could not start recording"), error);
@@ -492,7 +550,7 @@ function BotWorkspace({
       const result = await unwrapBotCommandResult(
         stopWorkflow({ botId: bot.id, threadId: mainThreadId, ...recordingTabId() }),
       );
-      recordingTabIdRef.current = null;
+      setRecordedTabId(null);
       setRecording(botWorkflowRecordingStopped(result));
     } catch (error) {
       showActionError(gt("Could not stop recording"), error);
@@ -588,6 +646,7 @@ function BotWorkspace({
     void navigate({ to: "/settings/browser" });
   });
   const onRunPlaybook = useStableCallback(runPlaybook);
+  const onReplayPlaybook = useStableCallback(startReplay);
   const onSaveMemoryFile = useStableCallback(saveMemoryFile);
   const onSyncIdentityFromDisk = useStableCallback(() =>
     identityFile === undefined ? undefined : updateBotFields({ rolePrompt: identityFile.content }),
@@ -727,18 +786,58 @@ function BotWorkspace({
         ) : mainThreadRef === null || sideChatPanel === null || !mainThreadHydrated ? (
           <BotWorkspaceSkeleton label={<T>Opening this bot's chat…</T>} />
         ) : (
-          <div data-side-chat-pane className="flex min-h-0 flex-1 flex-col">
-            <BackgroundThreadContext value>
-              <ComposerHandleContext value={null}>
-                <ChatView
-                  embedded={sideChatPanel}
-                  environmentId={mainThreadRef.environmentId}
-                  key={mainThreadRef.threadId}
-                  routeKind="server"
-                  threadId={mainThreadRef.threadId}
+          <div className="flex min-h-0 flex-1">
+            <div data-side-chat-pane className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+              <BackgroundThreadContext value>
+                <ComposerHandleContext value={null}>
+                  <ChatView
+                    embedded={sideChatPanel}
+                    environmentId={mainThreadRef.environmentId}
+                    key={mainThreadRef.threadId}
+                    routeKind="server"
+                    threadId={mainThreadRef.threadId}
+                  />
+                </ComposerHandleContext>
+              </BackgroundThreadContext>
+              {replay === null ? null : (
+                <div className="absolute inset-x-4 bottom-4 z-30 sm:right-auto sm:w-96">
+                  <BotPlaybookReplay
+                    key={replay.playbookId}
+                    onClose={() => setReplay(null)}
+                    onRunStep={replayPlaybookStep}
+                    steps={replay.steps}
+                    title={replay.title}
+                  />
+                </div>
+              )}
+            </div>
+            {browserOpen && recordedTabId !== null ? (
+              <aside
+                aria-label={gt("{name}'s browser", { name: bot.name })}
+                className="hidden min-h-0 w-[min(46%,40rem)] shrink-0 flex-col border-l border-border md:flex"
+              >
+                <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-3 py-1.5">
+                  <span className="truncate text-xs font-medium text-muted-foreground">
+                    {gt("{name}'s browser", { name: bot.name })}
+                  </span>
+                  <Button
+                    onClick={() =>
+                      useBotRecordingStore.getState().set(bot.id, { browserOpen: false })
+                    }
+                    size="xs"
+                    variant="ghost"
+                  >
+                    <T>Hide</T>
+                  </Button>
+                </div>
+                <PreviewPanel
+                  mode="embedded"
+                  tabId={recordedTabId}
+                  threadRef={mainThreadRef}
+                  visible
                 />
-              </ComposerHandleContext>
-            </BackgroundThreadContext>
+              </aside>
+            ) : null}
           </div>
         )}
       </div>
@@ -782,6 +881,7 @@ function BotWorkspace({
             onRemoveSkill={onRemoveSkill}
             onRestoreIdentity={onRestoreIdentity}
             onRetryLoad={onRetryManage}
+            onReplayPlaybook={onReplayPlaybook}
             onRunPlaybook={onRunPlaybook}
             onRunSchedule={onRunSchedule}
             onSaveMemoryFile={onSaveMemoryFile}

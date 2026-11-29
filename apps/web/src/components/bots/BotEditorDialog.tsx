@@ -57,6 +57,11 @@ export interface BotEditorDialogProps {
   /** Rejects with the reason the bot could not be saved; the dialog stays open to show it. */
   readonly onSubmit: (input: BotCreateInput | BotUpdateInput) => Promise<void>;
   readonly onClose: () => void;
+  /**
+   * Hands a plain description to Hatch, which designs the bot and asks the user to approve it
+   * before creating it. Rejects with the reason Hatch could not be started.
+   */
+  readonly onAskHatch?: ((description: string) => Promise<void>) | undefined;
   /** Offers a new profile named after the bot, created only when the bot is saved. */
   readonly onCreateBrowserProfile?:
     | ((botName: string) => Promise<BrowserProfile | null>)
@@ -157,6 +162,7 @@ export function BotEditorDialog({
   onSubmit,
   onClose,
   onCreateBrowserProfile,
+  onAskHatch,
 }: BotEditorDialogProps) {
   return (
     <Dialog
@@ -175,6 +181,7 @@ export function BotEditorDialog({
           onSubmit={onSubmit}
           onClose={onClose}
           onCreateBrowserProfile={onCreateBrowserProfile}
+          onAskHatch={onAskHatch}
         />
       </DialogPopup>
     </Dialog>
@@ -190,6 +197,7 @@ function BotEditorBody({
   onSubmit,
   onClose,
   onCreateBrowserProfile,
+  onAskHatch,
 }: Omit<BotEditorDialogProps, "open">) {
   const gt = useGT();
   const m = useMessages();
@@ -225,6 +233,7 @@ function BotEditorBody({
   );
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [hatchBrief, setHatchBrief] = useState("");
 
   const avatar: BotAvatar = { kind: avatarKind, value: avatarValue, color: avatarColor };
   const selectedPreset =
@@ -306,6 +315,19 @@ function BotEditorBody({
     onClose();
   };
 
+  const askHatch = () => {
+    const brief = hatchBrief.trim();
+    if (saving || brief.length === 0 || onAskHatch === undefined) return;
+    setError(null);
+    setSaving(true);
+    void onAskHatch(brief)
+      .then(onClose)
+      .catch((cause: unknown) =>
+        setError(thrownErrorMessage(cause, m) ?? gt("Hatch could not be started.")),
+      )
+      .finally(() => setSaving(false));
+  };
+
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (saving) return;
@@ -328,6 +350,44 @@ function BotEditorBody({
       </DialogHeader>
       <DialogPanel>
         <div className="space-y-5">
+          {mode === "create" && onAskHatch !== undefined ? (
+            <section aria-labelledby="bot-hatch-brief-label" className="space-y-2">
+              <Label htmlFor="bot-hatch-brief" id="bot-hatch-brief-label">
+                <T>Describe it and Hatch will design it</T>
+              </Label>
+              <Textarea
+                aria-describedby="bot-hatch-brief-help"
+                id="bot-hatch-brief"
+                onChange={(event) => setHatchBrief(event.target.value)}
+                placeholder={gt(
+                  "A bot that checks my open pull requests each morning and tells me what needs me.",
+                )}
+                rows={3}
+                value={hatchBrief}
+              />
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-xs text-muted-foreground" id="bot-hatch-brief-help">
+                  <T>
+                    Hatch asks a few questions, shows you the design, and creates the bot only when
+                    you approve it.
+                  </T>
+                </p>
+                <Button
+                  disabled={saving || hatchBrief.trim().length === 0}
+                  onClick={askHatch}
+                  size="sm"
+                  type="button"
+                >
+                  <T>Ask Hatch</T>
+                </Button>
+              </div>
+              <div className="flex items-center gap-3 pt-2 text-xs text-muted-foreground">
+                <span className="h-px flex-1 bg-border" />
+                <T>Or set it up yourself</T>
+                <span className="h-px flex-1 bg-border" />
+              </div>
+            </section>
+          ) : null}
           {mode === "create" ? (
             <div className="space-y-2">
               <Label htmlFor="bot-template">{gt("Template")}</Label>

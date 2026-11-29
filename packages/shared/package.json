@@ -503,6 +503,10 @@
       "types": "./src/branding.ts",
       "import": "./src/branding.ts"
     },
+    "./recordedPlaybook": {
+      "types": "./src/r3/recordedPlaybook.ts",
+      "import": "./src/r3/recordedPlaybook.ts"
+    },
     "./providerTerms": {
       "types": "./src/r3/providerTerms.ts",
       "import": "./src/r3/providerTerms.ts"

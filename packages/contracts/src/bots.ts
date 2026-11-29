@@ -530,6 +530,24 @@ export const BotWorkflowStopResult = Schema.Struct({
 });
 export type BotWorkflowStopResult = typeof BotWorkflowStopResult.Type;
 
+/**
+ * Runs one recorded step in the bot's browser tab while the user watches. `value` is what the user
+ * gave for a `{{ask at run time}}` step; the server uses it for that one action and keeps no copy.
+ */
+export const BotWorkflowReplayStepInput = Schema.Struct({
+  botId: BotId,
+  threadId: ThreadId,
+  tabId: Schema.optional(PreviewTabId),
+  step: PreviewAutomationWorkflowStep,
+  value: Schema.optional(Schema.String),
+});
+export type BotWorkflowReplayStepInput = typeof BotWorkflowReplayStepInput.Type;
+
+export const BotWorkflowReplayStepResult = Schema.Struct({
+  tabId: Schema.optional(PreviewTabId),
+});
+export type BotWorkflowReplayStepResult = typeof BotWorkflowReplayStepResult.Type;
+
 export const BotConnectedAppCategoryContract = Schema.Literals([
   "email",
   "messaging",

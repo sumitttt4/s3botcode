@@ -161,6 +161,10 @@ export interface BotWorkspaceRightPanelProps {
   readonly onStopShowMeRecording?: () => BotWorkspaceActionResult;
   readonly onSavePlaybook?: (input: BotPlaybookDraftInput) => BotWorkspaceActionResult;
   readonly onRunPlaybook?: (playbook: BotPlaybook) => void;
+  readonly onReplayPlaybook?: (
+    playbook: BotPlaybook,
+    steps: ReadonlyArray<PreviewAutomationWorkflowStep>,
+  ) => void;
   readonly onCreateSchedule?: (input: BotScheduleCreateInput) => BotWorkspaceActionResult;
   readonly onToggleSchedule?: (
     id: ScheduledTask["id"],
@@ -394,6 +398,7 @@ export function BotWorkspaceRightPanel(props: BotWorkspaceRightPanelProps) {
                     new Map(props.memoryFiles.map((file) => [file.relativePath, file.sha256]))
                   }
                   loading={loading.playbooks}
+                  onReplay={props.onReplayPlaybook}
                   onRunPlaybook={props.onRunPlaybook}
                   onSavePlaybook={props.onSavePlaybook}
                   onSchedulePlaybook={schedulePlaybook}

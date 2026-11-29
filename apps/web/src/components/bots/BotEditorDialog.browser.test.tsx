@@ -78,3 +78,31 @@ it("saves an explicit factory grant on a bot", async () => {
     expect.objectContaining({ id: bot.id, canCreateBots: true }),
   );
 });
+
+it("hands a description to Hatch instead of the form", async () => {
+  const onAskHatch = vi.fn(() => Promise.resolve());
+  const onClose = vi.fn();
+  const onSubmit = vi.fn(() => Promise.resolve());
+  await using _screen = await render(
+    <BotEditorDialog
+      open
+      mode="create"
+      onAskHatch={onAskHatch}
+      onClose={onClose}
+      onSubmit={onSubmit}
+      projects={[]}
+      browserProfiles={[]}
+      connectedApps={[]}
+    />,
+  );
+  const ask = page.getByRole("button", { name: "Ask Hatch" });
+  await expect.element(ask).toBeDisabled();
+  await userEvent.fill(
+    page.getByRole("textbox", { name: "Describe it and Hatch will design it" }),
+    "  Watch my pull requests each morning.  ",
+  );
+  await userEvent.click(ask);
+  await expect.poll(() => onClose.mock.calls.length).toBe(1);
+  expect(onAskHatch).toHaveBeenCalledWith("Watch my pull requests each morning.");
+  expect(onSubmit).not.toHaveBeenCalled();
+});

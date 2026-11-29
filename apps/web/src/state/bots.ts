@@ -28,6 +28,8 @@ import {
   type BotWorkflowStartResult,
   type BotWorkflowStopInput,
   type BotWorkflowStopResult,
+  type BotWorkflowReplayStepInput,
+  type BotWorkflowReplayStepResult,
   type BrowserProfile,
   type EnvironmentId,
   type ScheduledTaskSetEnabledInput,
@@ -218,6 +220,11 @@ export function useStartBotWorkflow() {
 export function useStopBotWorkflow() {
   return useBotCommand<BotWorkflowStopInput, BotWorkflowStopResult, unknown>(
     botEnvironment.workflowStop,
+  );
+}
+export function useReplayBotWorkflowStep() {
+  return useBotCommand<BotWorkflowReplayStepInput, BotWorkflowReplayStepResult, unknown>(
+    botEnvironment.workflowReplayStep,
   );
 }
 export function useUpsertBotScheduledTask() {

@@ -210,6 +210,7 @@ vi.mock("~/state/bots", () => {
     useSaveBotPlaybook: command,
     useStartBotWorkflow: command,
     useStopBotWorkflow: command,
+    useReplayBotWorkflowStep: command,
     useToggleBotScheduledTask: command,
     useUpdateBot: command,
     useUpsertBotScheduledTask: command,
