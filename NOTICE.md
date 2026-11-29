@@ -22,3 +22,7 @@ The visual direction draws on ideas from public screenshots of DuskBot (https://
 ## App icon
 
 The placeholder icon in `assets/product/` is original artwork drawn from shapes in code by `scripts/product/make-placeholder-icons.py`.
+
+## Fonts
+
+The interface font is **Manrope** (Copyright 2018 The Manrope Project Authors), bundled through `@fontsource-variable/manrope` and licensed under the SIL Open Font License 1.1; the license text ships in that package and is listed in the app's third-party notices.
