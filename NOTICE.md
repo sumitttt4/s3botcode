@@ -1,0 +1,24 @@
+# Notice
+
+ProductName (placeholder name) is an unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or maintained by T3 Tools, Inc.
+
+## Upstream sources
+
+- **T3 Code** — https://github.com/pingdotgg/t3code — Copyright (c) 2026 T3 Tools Inc. MIT License (see [LICENSE](LICENSE)).
+- **R3 Code** (bots layer) — https://github.com/rohit3a/t3code, branch `feat/bots-v1`, commit `b25613c2e954b50cb1ed3f2e7ae4110b6dc57193`, by rohit3a. An unofficial fork of T3 Code that adds Bots. Distributed under the same MIT License; its contributing guide states that contributions are released under that license. This repository keeps that fork's full commit history.
+
+Every copyright and license notice in the upstream files is kept as it was. Third-party dependency notices are listed under [third-party-licenses](third-party-licenses) and in the app's About settings.
+
+## Trademarks
+
+"T3 Code", "T3 Connect", "T3 Tools", the T3 wordmark, logos and icons are trademarks of T3 Tools, Inc. (see [TRADEMARK.md](TRADEMARK.md)). This app does not use them as its name or branding: its name, icons, install folder, data folder, URL scheme and port are its own (see `packages/shared/src/branding.ts`). Where the UI names T3 Code, it does so only as plain-text factual attribution or to refer to T3 Code itself.
+
+This app does not use T3 Tools' hosted services: T3 Connect is not configured, product analytics are switched off (nothing is sent to T3 Tools' ingest endpoint), and there is no update feed.
+
+## Design references
+
+The visual direction draws on ideas from public screenshots of DuskBot (https://github.com/DuskBotAI/duskbot, PolyForm Noncommercial 1.0.0). No DuskBot source, styles, components, images, icons, sounds or text are included in this repository. The OpenMausBot and MausBot names and mascot are not used.
+
+## App icon
+
+The placeholder icon in `assets/product/` is original artwork drawn from shapes in code by `scripts/product/make-placeholder-icons.py`.

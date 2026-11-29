@@ -1,4 +1,5 @@
 import { extractFile } from "@electron/asar";
+import { PRODUCT_HOME_DIR_NAME, PRODUCT_SLUG } from "@t3tools/shared/branding";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
@@ -86,7 +87,7 @@ const NativeProbe = Schema.Struct({
 const decodeNativeProbe = Schema.decodeEffect(Schema.fromJsonString(NativeProbe));
 
 /**
- * Run by the installed R3 Code.exe as Node: opens a ConPTY through the server's own node-pty, and
+ * Run by the installed the app.exe as Node: opens a ConPTY through the server's own node-pty, and
  * has the resource monitor sample this process, as upstream's Windows verify job does.
  */
 const NATIVE_PROBE = `
@@ -170,7 +171,7 @@ function Read-Install([string]$guid) {
   r3 = Read-Install $env:R3_GUID
   t3 = Read-Install $env:T3_GUID
   t3codeScheme = (Test-Path -LiteralPath 'HKCU:\\Software\\Classes\\t3code')
-  r3codeScheme = (Test-Path -LiteralPath 'HKCU:\\Software\\Classes\\r3code')
+  r3codeScheme = (Test-Path -LiteralPath 'HKCU:\\Software\\Classes\\${PRODUCT_SLUG}')
   userPath = [string](Get-Item -LiteralPath 'HKCU:\\Environment').GetValue('Path', '', 'DoNotExpandEnvironmentNames')
 } | ConvertTo-Json -Depth 4 -Compress
 `;
@@ -224,7 +225,7 @@ const samePath = (left: string | null | undefined, right: string | null | undefi
   typeof right === "string" &&
   left.replace(/[\\/]+$/, "").toLowerCase() === right.replace(/[\\/]+$/, "").toLowerCase();
 
-/** The executable an NSIS `UninstallString` runs: `"C:\...\Uninstall R3 Code.exe" /currentuser`. */
+/** The executable an NSIS `UninstallString` runs: `"C:\...\Uninstall the app.exe" /currentuser`. */
 export const uninstallerPath = (uninstallString: string) =>
   /^"([^"]+\.exe)"/i.exec(uninstallString.trim())?.[1];
 
@@ -281,7 +282,7 @@ export const windowsInstallerSmokeTest = Effect.fn("r3Release.windowsInstallerSm
       if (before.r3.installLocation !== null)
         return yield* failure(
           "prepare Windows smoke test",
-          "R3 Code is already installed on this host",
+          "the app is already installed on this host",
         );
 
       let official: Install | undefined;
@@ -311,8 +312,8 @@ export const windowsInstallerSmokeTest = Effect.fn("r3Release.windowsInstallerSm
       yield* check("installer exits 0", installed.code === 0, `exit ${installed.code}`);
       if (r3.installLocation === null || r3.exe === null)
         return yield* failure(
-          "install R3 Code",
-          `no R3 install key ${R3_WINDOWS_NSIS_GUID} or app`,
+          "install the app",
+          `no app install key ${R3_WINDOWS_NSIS_GUID} or app`,
         );
       const location = r3.installLocation;
 
@@ -322,18 +323,18 @@ export const windowsInstallerSmokeTest = Effect.fn("r3Release.windowsInstallerSm
         R3_WINDOWS_PACKAGE_NAME,
       );
       yield* check(
-        "install folder is R3's own",
+        "install folder is the app's own",
         samePath(r3.installLocation, expectedLocation),
         r3.installLocation,
       );
       yield* check(
-        "executable is R3 Code",
+        "executable is the app",
         path.basename(r3.exe) === `${R3_WINDOWS_PRODUCT_NAME}.exe` &&
           r3.productName === R3_WINDOWS_PRODUCT_NAME,
         `${r3.exe} (ProductName ${r3.productName ?? "none"})`,
       );
       yield* check(
-        "uninstall entry is R3's own",
+        "uninstall entry is the app's own",
         (r3.displayName ?? "").startsWith(R3_WINDOWS_PRODUCT_NAME) &&
           r3.displayVersion === input.plan.version &&
           uninstallerPath(r3.uninstallString ?? "")
@@ -342,7 +343,7 @@ export const windowsInstallerSmokeTest = Effect.fn("r3Release.windowsInstallerSm
         `HKCU\\...\\Uninstall\\${R3_WINDOWS_NSIS_GUID}: ${r3.displayName ?? "none"} ${r3.displayVersion ?? ""}, ${r3.uninstallString ?? "no uninstaller"}`,
       );
       yield* check(
-        "Start-menu entry is R3's own",
+        "Start-menu entry is the app's own",
         r3.shortcuts.split("|").includes(`${R3_WINDOWS_PRODUCT_NAME}.lnk`),
         r3.shortcuts || "none",
       );
@@ -360,7 +361,7 @@ export const windowsInstallerSmokeTest = Effect.fn("r3Release.windowsInstallerSm
       }).pipe(Effect.flatMap(decodePackagedApp));
       evidence.packaged = packaged;
       yield* check(
-        "installed app is this R3 build",
+        "installed app is this build",
         packaged.version === input.plan.version &&
           packaged.t3codeAppFlavor === "r3" &&
           packaged.name === R3_WINDOWS_PACKAGE_NAME &&
@@ -411,7 +412,7 @@ export const windowsInstallerSmokeTest = Effect.fn("r3Release.windowsInstallerSm
       if (official) {
         const t3 = after.t3;
         yield* check(
-          "official T3 Code is untouched by the R3 install",
+          "official T3 Code is untouched by the app install",
           samePath(t3.installLocation, official.installLocation) &&
             t3.sha256 === official.sha256 &&
             t3.displayName === official.displayName &&
@@ -447,7 +448,7 @@ export const windowsInstallerSmokeTest = Effect.fn("r3Release.windowsInstallerSm
         TMP: temp,
         T3CODE_HOME: inheritedT3Home,
       });
-      const state = path.join(profile, ".r3-code", "userdata");
+      const state = path.join(profile, PRODUCT_HOME_DIR_NAME, "userdata");
       const exe = r3.exe;
       evidence.launch = { executable: exe, profile, inheritedT3Home, state };
       yield* Effect.logInfo(`Starting ${exe} with USERPROFILE=${profile}`);
@@ -487,17 +488,17 @@ export const windowsInstallerSmokeTest = Effect.fn("r3Release.windowsInstallerSm
             return yield* serverHealth(state, input.plan.version, owns);
           }).pipe(Effect.timeoutOrElse({ duration: "30 seconds", orElse: () => Effect.undefined }));
           const healthy = yield* Effect.raceFirst(
-            waitFor(probe, "300 seconds", "R3 server health").pipe(
+            waitFor(probe, "300 seconds", "server health").pipe(
               Effect.mapError((error) =>
                 failure(
-                  "R3 server health",
+                  "server health",
                   `${String(error)}: no healthy ${input.plan.version} server owned by ${exe}; last saw ${formatJson(observed)}`,
                 ),
               ),
             ),
             child.exitCode.pipe(
               Effect.flatMap((code) =>
-                Effect.fail(failure("start R3 Code", `app exited with ${code}`)),
+                Effect.fail(failure("start the app", `app exited with ${code}`)),
               ),
             ),
           );
@@ -507,7 +508,7 @@ export const windowsInstallerSmokeTest = Effect.fn("r3Release.windowsInstallerSm
             `${healthy.url}/.well-known/t3/environment reports ${input.plan.version} (server pid ${healthy.pid})`,
           );
           yield* check(
-            "server listens on 3774",
+            `server listens on ${R3_WINDOWS_BACKEND_PORT}`,
             healthy.port === R3_WINDOWS_BACKEND_PORT,
             `port ${healthy.port}`,
           );
@@ -520,7 +521,7 @@ export const windowsInstallerSmokeTest = Effect.fn("r3Release.windowsInstallerSm
           const server = yield* processInfo(healthy.pid);
           evidence.server = server;
           yield* check(
-            "server runs from the installed R3 app",
+            "server runs from the installed app",
             samePath(server?.ExecutablePath, exe),
             `${server?.ExecutablePath ?? "unknown"} (parent ${server?.ParentProcessId ?? "unknown"}, app ${main})`,
           );
@@ -528,42 +529,44 @@ export const windowsInstallerSmokeTest = Effect.fn("r3Release.windowsInstallerSm
           yield* check(
             "inherited T3CODE_HOME is ignored",
             !leakedT3,
-            leakedT3 ? `R3 created ${inheritedT3Home}` : `nothing at ${inheritedT3Home}`,
+            leakedT3 ? `the app created ${inheritedT3Home}` : `nothing at ${inheritedT3Home}`,
           );
           const stateEntries = yield* listing(state);
           evidence.stateEntries = stateEntries;
           yield* check(
-            "data lives in the temporary profile's .r3-code",
+            `data lives in the temporary profile's ${PRODUCT_HOME_DIR_NAME}`,
             stateEntries !== undefined && stateEntries.includes("server-runtime.json"),
             `${state}: ${stateEntries?.join(", ") ?? "missing"}`,
           );
           const roamingEntries = (yield* listing(roaming)) ?? [];
           evidence.roamingEntries = roamingEntries;
           yield* check(
-            "Electron profile is R3's own",
+            "Electron profile is the app's own",
             roamingEntries.includes(R3_WINDOWS_PACKAGE_NAME) &&
               !roamingEntries.some((name) => /^(?:t3code|T3 Code)/i.test(name)),
             `${roaming}: ${roamingEntries.join(", ") || "empty"}`,
           );
-          evidence.launcherEntries = yield* listing(path.join(profile, ".r3-code", "bin"));
+          evidence.launcherEntries = yield* listing(
+            path.join(profile, PRODUCT_HOME_DIR_NAME, "bin"),
+          );
 
-          yield* Effect.logInfo(`Quitting R3 Code (pid ${main})`);
+          yield* Effect.logInfo(`Quitting the app (pid ${main})`);
           const request = yield* run("taskkill.exe", ["/PID", String(main)]);
           const exited = Effect.all([isAlive(main), isAlive(healthy.pid)]).pipe(
             Effect.map((alive) => (alive.some(Boolean) ? undefined : true)),
           );
-          const graceful = yield* waitFor(exited, "60 seconds", "R3 Code quit").pipe(
+          const graceful = yield* waitFor(exited, "60 seconds", "the app quit").pipe(
             Effect.as(true),
             Effect.catch(() =>
               run("taskkill.exe", ["/PID", String(main), "/T", "/F"]).pipe(
-                Effect.andThen(waitFor(exited, "20 seconds", "R3 Code forced quit")),
+                Effect.andThen(waitFor(exited, "20 seconds", "the app forced quit")),
                 Effect.as(false),
               ),
             ),
           );
           evidence.quit = { taskkillExit: request.code, graceful };
           yield* Effect.logInfo(
-            graceful ? "R3 Code quit on WM_CLOSE" : "R3 Code ignored WM_CLOSE and was stopped",
+            graceful ? "the app quit on WM_CLOSE" : "the app ignored WM_CLOSE and was stopped",
           );
           return healthy;
         }),
@@ -571,7 +574,7 @@ export const windowsInstallerSmokeTest = Effect.fn("r3Release.windowsInstallerSm
       evidence.health = health;
       const leftRunning = yield* powershell(RUNNING_FROM_SCRIPT, { R3_DIR: location });
       yield* check(
-        "no R3 process keeps running",
+        "no app process keeps running",
         leftRunning.trim() === "0",
         `${leftRunning.trim()} process(es) from ${location}`,
       );
@@ -593,7 +596,7 @@ export const windowsInstallerSmokeTest = Effect.fn("r3Release.windowsInstallerSm
 
       const uninstaller = uninstallerPath(r3.uninstallString ?? "");
       if (!uninstaller)
-        return yield* failure("uninstall R3 Code", `no uninstaller in ${r3.uninstallString}`);
+        return yield* failure("uninstall the app", `no uninstaller in ${r3.uninstallString}`);
       yield* Effect.logInfo(`Uninstalling with ${uninstaller} /S`);
       yield* run(uninstaller, ["/currentuser", "/S"]);
       // The uninstaller hands off to a copy of itself in TEMP and exits, so wait for its result.
@@ -607,12 +610,12 @@ export const windowsInstallerSmokeTest = Effect.fn("r3Release.windowsInstallerSm
             : undefined;
         }),
         "180 seconds",
-        "R3 Code uninstall",
+        "the app uninstall",
       ).pipe(Effect.option);
       const uninstalled = removed._tag === "Some" ? removed.value : yield* readFacts;
       evidence.uninstalled = uninstalled;
       yield* check(
-        "uninstall removes R3 Code",
+        "uninstall removes the app",
         removed._tag === "Some",
         removed._tag === "Some"
           ? `install key, uninstall entry and ${location} are gone`
@@ -621,7 +624,7 @@ export const windowsInstallerSmokeTest = Effect.fn("r3Release.windowsInstallerSm
       if (official) {
         const t3 = uninstalled.t3;
         yield* check(
-          "official T3 Code survives the R3 uninstall",
+          "official T3 Code survives the app uninstall",
           samePath(t3.installLocation, official.installLocation) &&
             t3.sha256 === official.sha256 &&
             t3.displayName === official.displayName &&

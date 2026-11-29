@@ -1,3 +1,4 @@
+import { PRODUCT_SLUG } from "@t3tools/shared/branding";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -98,7 +99,7 @@ const rpc = (id: number, method: string, params: unknown) =>
 const INITIALIZE = rpc(0, "initialize", {
   protocolVersion: PROTOCOL_VERSION,
   capabilities: {},
-  clientInfo: { name: "r3code-bots", version: "1" },
+  clientInfo: { name: `${PRODUCT_SLUG}-bots`, version: "1" },
 });
 const LIST_TOOLS = rpc(1, "tools/list", {});
 const slow = failure("The app's MCP server did not answer in time.");

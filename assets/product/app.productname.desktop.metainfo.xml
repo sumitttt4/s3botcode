@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>app.productname.desktop</id>
+  <name>ProductName</name>
+  <summary>Desktop workspace for coding agents and bots</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>An unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or maintained by T3 Tools, Inc.</p>
+  </description>
+  <launchable type="desktop-id">app.productname.desktop.desktop</launchable>
+  <provides>
+    <binary>productname</binary>
+  </provides>
+</component>

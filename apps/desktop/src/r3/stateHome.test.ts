@@ -30,7 +30,7 @@ describe("R3 on Windows", () => {
     "  C:\\Users\\Alice\\.t3  ",
   ])("ignores an inherited T3CODE_HOME of %s", (inherited) => {
     assert.isTrue(isOfficialT3Home(inherited, officialHome));
-    assert.equal(resolveOnWindows(inherited, "r3"), "C:\\Users\\Alice\\.r3-code");
+    assert.equal(resolveOnWindows(inherited, "r3"), "C:\\Users\\Alice\\.productname");
     assert.equal(resolveOnWindows(inherited, "standard"), inherited.trim());
   });
 
@@ -39,7 +39,7 @@ describe("R3 on Windows", () => {
     "C:\\Users\\Alice\\.t3\\nested",
     "D:\\Users\\Alice\\.t3",
     "C:\\Users\\Bob\\.t3",
-    "C:\\Users\\Alice\\.r3-code",
+    "C:\\Users\\Alice\\.productname",
   ])("keeps an explicit T3CODE_HOME of %s", (explicit) => {
     assert.isFalse(isOfficialT3Home(explicit, officialHome));
     assert.equal(resolveOnWindows(explicit, "r3"), explicit);

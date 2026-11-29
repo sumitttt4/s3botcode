@@ -1,3 +1,4 @@
+import { PRODUCT_HOME_DIR_NAME } from "@t3tools/shared/branding";
 import * as Option from "effect/Option";
 
 import { isOfficialT3Home } from "../r3/stateHome.ts";
@@ -27,14 +28,19 @@ export function resolveDesktopBaseDir(input: {
   readonly appFlavor?: DesktopAppFlavor;
 }): string {
   const officialHome = input.joinPath(input.homeDirectory, ".t3");
-  // T3 Code exports its T3CODE_HOME to its terminals and agents, so R3 launched from one of them
-  // would inherit T3 Code's data directory. R3 never uses it.
+  const r3Home = input.joinPath(input.homeDirectory, ".r3-code");
+  // T3 Code and R3 Code export T3CODE_HOME to their terminals and agents, so this app launched
+  // from one of them would inherit their data directory. This app never uses either.
   const configured = Option.filter(
     normalizeConfiguredBaseDir(input.t3Home),
-    (dir) => input.appFlavor !== "r3" || !isOfficialT3Home(dir, officialHome),
+    (dir) =>
+      input.appFlavor !== "r3" ||
+      (!isOfficialT3Home(dir, officialHome) && !isOfficialT3Home(dir, r3Home)),
   );
   return Option.getOrElse(configured, () =>
-    input.appFlavor === "r3" ? input.joinPath(input.homeDirectory, ".r3-code") : officialHome,
+    input.appFlavor === "r3"
+      ? input.joinPath(input.homeDirectory, PRODUCT_HOME_DIR_NAME)
+      : officialHome,
   );
 }
 

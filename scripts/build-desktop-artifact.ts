@@ -8,6 +8,17 @@ import * as NodeModule from "node:module";
 import Plist from "plist";
 
 import {
+  PRODUCT_APP_ID,
+  PRODUCT_ARTIFACT_PREFIX,
+  PRODUCT_AUTO_UPDATE_ENABLED,
+  PRODUCT_HOMEPAGE,
+  PRODUCT_NAME,
+  PRODUCT_PUBLISHER,
+  PRODUCT_SLUG,
+  PRODUCT_UPSTREAM_ATTRIBUTION,
+} from "@t3tools/shared/branding";
+
+import {
   createPackageWithOptions,
   extractAll,
   getRawHeader,
@@ -67,7 +78,7 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 const LINUX_ICON_SIZES = [16, 22, 24, 32, 48, 64, 128, 256, 512] as const;
 const DESKTOP_APP_ID = "com.t3tools.t3code";
-const R3_DESKTOP_APP_ID = "com.rohit3a.r3code";
+const R3_DESKTOP_APP_ID = PRODUCT_APP_ID;
 const APPLE_TEAM_ID_PATTERN = /^[A-Z0-9]{10}$/u;
 
 const BuildPlatform = Schema.Literals(["mac", "linux", "win"]);
@@ -89,10 +100,10 @@ const DESKTOP_FLAVOR_IDENTITIES = {
   },
   r3: {
     appId: R3_DESKTOP_APP_ID,
-    artifactName: "R3-Code-${version}-${arch}.${ext}",
-    productName: "R3 Code",
-    protocolName: "R3 Code",
-    protocolSchemes: ["r3code"],
+    artifactName: `${PRODUCT_ARTIFACT_PREFIX}-\${version}-\${arch}.\${ext}`,
+    productName: PRODUCT_NAME,
+    protocolName: PRODUCT_NAME,
+    protocolSchemes: [PRODUCT_SLUG],
   },
 } as const;
 
@@ -2826,10 +2837,10 @@ export function resolveDesktopBuildIconAssets(
 ): DesktopBuildIconAssets {
   if (flavor === "r3") {
     return {
-      macIconPng: "assets/r3code/icon.png",
-      macIconIcns: "assets/r3code/icon.icns",
-      linuxIconPng: "assets/r3code/icon.png",
-      windowsIconIco: "assets/r3code/favicon.ico",
+      macIconPng: "assets/product/icon.png",
+      macIconIcns: "assets/product/icon.icns",
+      linuxIconPng: "assets/product/icon.png",
+      windowsIconIco: "assets/product/favicon.ico",
     };
   }
   if (resolveDesktopUpdateChannel(version) === "nightly") {
@@ -2866,7 +2877,7 @@ export const applyR3WebBrandAssets = Effect.fn("applyR3WebBrandAssets")(function
     R3_WEB_ICON_FILES,
     (fileName) =>
       fs.copyFile(
-        path.join(repoRoot, "assets/r3code", fileName),
+        path.join(repoRoot, "assets/product", fileName),
         path.join(path.resolve(repoRoot, targetDirectory), fileName),
       ),
     { concurrency: "unbounded" },
@@ -2976,7 +2987,8 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
   // Missing publish config infers a GitHub feed from tokens; staging has no repository, so manifest generation would crash.
   buildConfig.publish = null;
   if (r3Release) {
-    buildConfig.publish = [r3ReleaseFeed(r3Release.channel)];
+    // This app ships no update feed (PRODUCT_AUTO_UPDATE_ENABLED); never point one at R3's.
+    buildConfig.publish = PRODUCT_AUTO_UPDATE_ENABLED ? [r3ReleaseFeed(r3Release.channel)] : null;
     // Runs the server compile cache hook too, after electron-builder writes app-update.yml.
     buildConfig.afterPack = (yield* Path.Path).join(yield* RepoRoot, "scripts/r3-after-pack.cjs");
   } else if (flavor !== "r3" && !isDesktopPreviewVersion(version)) {
@@ -3101,15 +3113,15 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     buildConfig.afterPack = path.join(repoRoot, "scripts/linux-after-pack.ts");
     // The AppImage target writes app-update.yml after afterPack, with an updater cache named after
     // the package, so R3 needs its own name to keep out of T3 Code's `t3code-updater`.
-    if (flavor === "r3") buildConfig.extraMetadata = { name: "r3code" };
+    if (flavor === "r3") buildConfig.extraMetadata = { name: PRODUCT_SLUG };
     buildConfig.linux = {
       // R3 ships and updates only the AppImage on Linux.
       target: target === "AppImage" && flavor !== "r3" ? [target, "deb"] : [target],
-      executableName: flavor === "r3" ? "r3code" : "t3code",
+      executableName: flavor === "r3" ? PRODUCT_SLUG : "t3code",
       icon: "icons",
       category: "Development",
       synopsis: "Desktop GUI for coding agents",
-      maintainer: flavor === "r3" ? "Rohit3A" : "T3 Tools <hello@t3.codes>",
+      maintainer: flavor === "r3" ? PRODUCT_PUBLISHER : "T3 Tools <hello@t3.codes>",
       protocols: [
         {
           name: flavorIdentity.protocolName,
@@ -3119,7 +3131,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       desktop: {
         entry: {
           // Match Electron's WM_CLASS from setDesktopName so docks use this launcher.
-          StartupWMClass: flavor === "r3" ? "com.rohit3a.r3code" : "com.t3tools.T3Code",
+          StartupWMClass: flavor === "r3" ? PRODUCT_APP_ID : "com.t3tools.T3Code",
         },
       },
     };
@@ -3137,9 +3149,9 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       // FPM runs outside the staged app directory, so source paths must be absolute.
       fpm: [
         flavor === "r3"
-          ? `${path.join(repoRoot, "assets/r3code/com.rohit3a.r3code.metainfo.xml")}=/usr/share/metainfo/com.rohit3a.r3code.metainfo.xml`
+          ? `${path.join(repoRoot, `assets/product/${PRODUCT_APP_ID}.metainfo.xml`)}=/usr/share/metainfo/${PRODUCT_APP_ID}.metainfo.xml`
           : `${path.join(repoRoot, "apps/desktop/resources/linux/com.t3tools.t3code.metainfo.xml")}=/usr/share/metainfo/com.t3tools.t3code.metainfo.xml`,
-        `${path.join(repoRoot, "LICENSE")}=/usr/share/doc/${flavor === "r3" ? "r3code" : "t3code"}/copyright`,
+        `${path.join(repoRoot, "LICENSE")}=/usr/share/doc/${flavor === "r3" ? PRODUCT_SLUG : "t3code"}/copyright`,
       ],
       // Debian 13 and Ubuntu 24.04 use 64-bit-time names; retain old-name fallbacks.
       depends: [
@@ -3983,7 +3995,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   yield* Effect.log(`[desktop-artifact] Applied ${webAssetBrand} web client branding.`);
   if (options.flavor === "r3") {
     yield* applyR3WebBrandAssets("apps/server/dist/client");
-    yield* Effect.log("[desktop-artifact] Applied R3 Code web client icons.");
+    yield* Effect.log(`[desktop-artifact] Applied ${PRODUCT_NAME} web client icons.`);
   }
   yield* validateBundledClientAssets(path.dirname(bundledClientEntry));
 
@@ -4135,11 +4147,11 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     packageManager: rootPackageJson.packageManager,
     description:
       options.flavor === "r3"
-        ? "R3 Code is an unofficial fork based on the T3 Code source code. It is a desktop app for coding agents with project review, commands, and remote access."
+        ? `${PRODUCT_NAME}: a desktop workspace for coding agents and bots. ${PRODUCT_UPSTREAM_ATTRIBUTION}`
         : "T3 Code is an open-source desktop app for coding agents. Work with your existing agent subscriptions, review code changes, and run commands in your projects. Connect from desktop, web, or mobile to continue working remotely.",
     license: "MIT",
-    homepage: options.flavor === "r3" ? "https://github.com/rohit3a/t3code" : "https://t3.codes",
-    author: options.flavor === "r3" ? "Rohit3A" : "T3 Tools",
+    homepage: options.flavor === "r3" ? PRODUCT_HOMEPAGE : "https://t3.codes",
+    author: options.flavor === "r3" ? PRODUCT_PUBLISHER : "T3 Tools",
     main: "apps/desktop/dist-electron/boot.cjs",
     build: yield* createBuildConfig(
       options.platform,
@@ -4278,9 +4290,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
       buildEnv.R3_CODESIGN_IDENTITY_HASH = identity;
     } else {
       delete buildEnv.R3_CODESIGN_IDENTITY_HASH;
-      yield* Effect.logWarning(
-        "[desktop-artifact] R3_CODESIGN_IDENTITY is unset; signing R3 Code ad hoc.",
-      );
+      yield* Effect.logWarning("[desktop-artifact] R3_CODESIGN_IDENTITY is unset; signing ad hoc.");
     }
   } else {
     delete buildEnv.R3_CODESIGN_IDENTITY_HASH;

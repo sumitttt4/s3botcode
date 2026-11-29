@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "@t3tools/shared/branding";
 import type { DesktopCliCommandState } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 
@@ -21,7 +22,9 @@ const offPath: DesktopCliCommandState = {
 /** The command service for an R3 build that never touches PATH. */
 export const r3OffPathCliCommand = <E>(fail: (message: string) => E) => {
   const refuse = Effect.fail(
-    fail("R3 Code on Windows does not add a command to your PATH, so `t3` stays T3 Code's."),
+    fail(
+      `${PRODUCT_NAME} on Windows does not add a command to your PATH, so \`t3\` stays T3 Code's.`,
+    ),
   );
   return {
     state: Effect.succeed(offPath),

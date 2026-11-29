@@ -1,3 +1,4 @@
+import { PRODUCT_SLUG } from "./branding.ts";
 import { DEFAULT_HOSTED_APP_URL } from "./connectAuth.ts";
 import { parseUrl } from "./url.ts";
 
@@ -206,7 +207,7 @@ export function buildNewThreadLink(input: {
   return url.toString();
 }
 
-const APP_SCHEME = /^(?:t3code(?:-[a-z]+)?|t3bots|r3code):$/;
+const APP_SCHEME = new RegExp(`^(?:t3code(?:-[a-z]+)?|t3bots|r3code|${PRODUCT_SLUG}):$`);
 const THREAD_PATH = /^\/([^/]+)\/([^/]+)\/?$/;
 
 export function promptLinkAppPath(

@@ -1,16 +1,25 @@
+import {
+  PRODUCT_DESKTOP_BACKEND_PORT,
+  PRODUCT_NAME,
+  PRODUCT_SLUG,
+  PRODUCT_WINDOWS_NSIS_GUID,
+} from "@t3tools/shared/branding";
+
 /**
  * electron-builder names a per-user NSIS install folder after the package name, not the product:
  * both apps would otherwise install into `Programs\t3code`, and the uninstall key, install key and
  * Start-menu entry follow the GUID it derives from the appId. R3 pins its own of each.
  */
-export const R3_WINDOWS_PACKAGE_NAME = "r3code";
-/** UUID v5 of `com.rohit3a.r3code` in electron-builder's namespace, which it would derive anyway. */
-export const R3_WINDOWS_NSIS_GUID = "4880d057-9341-5b9f-9091-3a39e9d5ed7f";
+export const R3_WINDOWS_PACKAGE_NAME = PRODUCT_SLUG;
+/** UUID v5 of PRODUCT_APP_ID in electron-builder's namespace, which it would derive anyway. */
+export const R3_WINDOWS_NSIS_GUID = PRODUCT_WINDOWS_NSIS_GUID;
+/** What electron-builder derives from R3 Code's `com.rohit3a.r3code`; never ours. */
+export const R3_CODE_WINDOWS_NSIS_GUID = "4880d057-9341-5b9f-9091-3a39e9d5ed7f";
 /** What electron-builder derives from official T3 Code's `com.t3tools.t3code`. */
 export const T3_WINDOWS_NSIS_GUID = "e9197887-efb3-55e0-985e-d6d3b5dd594a";
-export const R3_WINDOWS_PRODUCT_NAME = "R3 Code";
-/** The port R3's desktop backend scans from, one above official T3 Code's. */
-export const R3_WINDOWS_BACKEND_PORT = 3774;
+export const R3_WINDOWS_PRODUCT_NAME = PRODUCT_NAME;
+/** The port this app's desktop backend scans from (T3 Code uses 3773, R3 Code 3774). */
+export const R3_WINDOWS_BACKEND_PORT = PRODUCT_DESKTOP_BACKEND_PORT;
 
 /**
  * R3's own install folder and NSIS GUID, and no differential-update blockmap, since the preview

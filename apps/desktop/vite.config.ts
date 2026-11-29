@@ -6,6 +6,10 @@ import { Rolldown } from "vite-plus/pack";
 
 import { isDesktopRuntimeExternalDependency } from "../../scripts/lib/desktop-external-packages.ts";
 import { loadRepoEnv } from "../../scripts/lib/public-config.ts";
+import { productNamePlugin } from "../../scripts/lib/product-name-plugin.ts";
+import desktopEnglish from "./src/i18n/translations/en.json" with { type: "json" };
+
+const productName = productNamePlugin({ englishCatalogs: () => [desktopEnglish] });
 
 const repoEnv = loadRepoEnv();
 const domTests = ["src/preview/PickPreload.test.ts"];
@@ -97,6 +101,7 @@ export default defineConfig({
       define: publicConfigDefine,
       outputOptions: { codeSplitting: false },
       entry: ["src/main.ts"],
+      plugins: productName ? [productName] : [],
       clean: true,
       deps: {
         alwaysBundle: (id) => !id.startsWith("node:") && !isMainProcessExternal(id),

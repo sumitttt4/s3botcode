@@ -1,3 +1,5 @@
+import { PRODUCT_ARTIFACT_PREFIX } from "@t3tools/shared/branding";
+
 /**
  * Platforms one R3 release tag carries. Publishing requires a sealed, complete set for each
  * required platform. Windows is an unsigned preview: a release publishes with or without its set,
@@ -12,7 +14,9 @@ export const isOptionalR3Platform = (platform: R3Platform) => platform === "wind
  * AppImage in place only when its name has no x.y.z, so the name carries no version.
  */
 export const r3AppImageArtifactName = (channel: "latest" | "nightly") =>
-  channel === "nightly" ? "R3-Code-Nightly-${arch}.${ext}" : "R3-Code-${arch}.${ext}";
+  channel === "nightly"
+    ? `${PRODUCT_ARTIFACT_PREFIX}-Nightly-\${arch}.\${ext}`
+    : `${PRODUCT_ARTIFACT_PREFIX}-\${arch}.\${ext}`;
 
 export function planR3Release(tag: string) {
   const match =
@@ -31,7 +35,7 @@ export function planR3Release(tag: string) {
   const revision = match[5];
   const version = tag.slice(1);
   const channel = nightly ? "nightly" : "latest";
-  const stem = `R3-Code-${version}-arm64`;
+  const stem = `${PRODUCT_ARTIFACT_PREFIX}-${version}-arm64`;
   return {
     tag,
     version,
@@ -47,8 +51,8 @@ export function planR3Release(tag: string) {
       .replace("${arch}", "x86_64")
       .replace("${ext}", "AppImage"),
     linuxMetadata: `${channel}-linux.yml`,
-    // electron-builder's NSIS name for the top-level `R3-Code-${version}-${arch}.${ext}` template.
-    windowsInstaller: `R3-Code-${version}-x64.exe`,
+    // electron-builder's NSIS name for the top-level `${PRODUCT_ARTIFACT_PREFIX}-${version}-${arch}.${ext}` template.
+    windowsInstaller: `${PRODUCT_ARTIFACT_PREFIX}-${version}-x64.exe`,
   } as const;
 }
 

@@ -1,3 +1,4 @@
+import { PRODUCT_APP_ID, PRODUCT_SLUG } from "@t3tools/shared/branding";
 import { fromLenientJson } from "@t3tools/shared/schemaJson";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -39,7 +40,7 @@ export const resolveLinuxDesktopEntryName = (
   appFlavor: DesktopAppFlavor = "standard",
 ): string => {
   if (appFlavor === "r3") {
-    return isDevelopment ? "com.rohit3a.r3code.Development.desktop" : "com.rohit3a.r3code.desktop";
+    return isDevelopment ? `${PRODUCT_APP_ID}.Development.desktop` : `${PRODUCT_APP_ID}.desktop`;
   }
   return isDevelopment ? "com.t3tools.T3Code.Development.desktop" : "com.t3tools.T3Code.desktop";
 };
@@ -160,7 +161,7 @@ export function resolveEarlyLinuxElectronOptions(
   return {
     isDevelopment,
     appFlavor,
-    appProtocol: appFlavor === "r3" ? "r3code" : isDevelopment ? "t3code-dev" : "t3code",
+    appProtocol: appFlavor === "r3" ? PRODUCT_SLUG : isDevelopment ? "t3code-dev" : "t3code",
     linuxDesktopEntryName: resolveLinuxDesktopEntryName(isDevelopment, appFlavor),
     passwordStore: resolveLinuxPasswordStoreSwitch({
       preference,

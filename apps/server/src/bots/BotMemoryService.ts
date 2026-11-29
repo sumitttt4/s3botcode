@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "@t3tools/shared/branding";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
   BotPlaybookId,
@@ -197,7 +198,7 @@ const make = Effect.gen(function* () {
   const writeLock = yield* Semaphore.make(1);
 
   const appName =
-    (yield* HostProcess.Environment).T3CODE_APP_FLAVOR === "r3" ? "R3 Code" : "T3 Code";
+    (yield* HostProcess.Environment).T3CODE_APP_FLAVOR === "r3" ? PRODUCT_NAME : "T3 Code";
 
   const sha256 = Effect.fnUntraced(function* (content: string) {
     return yield* digest

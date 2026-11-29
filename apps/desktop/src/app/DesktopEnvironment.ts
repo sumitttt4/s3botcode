@@ -1,4 +1,5 @@
 // @effect-diagnostics nodeBuiltinImport:off - packaged flavor metadata is read synchronously while constructing the environment service.
+import { PRODUCT_APP_ID, PRODUCT_NAME, PRODUCT_SLUG } from "@t3tools/shared/branding";
 import * as NodeFS from "node:fs";
 
 import type {
@@ -103,9 +104,9 @@ const DESKTOP_APP_FLAVOR_IDENTITIES = {
     protocol: "t3code",
   },
   r3: {
-    appId: "com.rohit3a.r3code",
-    baseName: "R3 Code",
-    protocol: "r3code",
+    appId: PRODUCT_APP_ID,
+    baseName: PRODUCT_NAME,
+    protocol: PRODUCT_SLUG,
   },
 } as const;
 

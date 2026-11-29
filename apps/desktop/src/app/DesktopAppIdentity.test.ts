@@ -230,17 +230,17 @@ describe("DesktopAppIdentity", () => {
         yield* identity.configure;
 
         assert.equal(environment.appFlavor, "r3");
-        assert.equal(environment.appProtocol, "r3code");
-        assert.equal(environment.baseDir, "/Users/alice/.r3-code");
-        assert.equal(environment.stateDir, "/Users/alice/.r3-code/userdata");
-        assert.equal(environment.displayName, "R3 Code (Beta)");
-        assert.equal(environment.appUserModelId, "com.rohit3a.r3code");
+        assert.equal(environment.appProtocol, "productname");
+        assert.equal(environment.baseDir, "/Users/alice/.productname");
+        assert.equal(environment.stateDir, "/Users/alice/.productname/userdata");
+        assert.equal(environment.displayName, "ProductName (Beta)");
+        assert.equal(environment.appUserModelId, "app.productname.desktop");
         assert.equal(
           yield* identity.resolveUserDataPath,
-          "/Users/alice/Library/Application Support/r3code",
+          "/Users/alice/Library/Application Support/productname",
         );
-        assert.equal(calls.setName[0], "R3 Code Beta");
-        assert.equal(calls.setAboutPanelOptions[0]?.applicationName, "R3 Code (Beta)");
+        assert.equal(calls.setName[0], "ProductName Beta");
+        assert.equal(calls.setAboutPanelOptions[0]?.applicationName, "ProductName (Beta)");
       }),
       {
         calls,
@@ -255,12 +255,12 @@ describe("DesktopAppIdentity", () => {
         const environment = yield* DesktopEnvironment.DesktopEnvironment;
         const identity = yield* DesktopAppIdentity.DesktopAppIdentity;
 
-        assert.equal(environment.appProtocol, "r3code");
-        assert.equal(environment.stateDir, "/Users/alice/.r3-code/dev");
-        assert.equal(environment.appUserModelId, "com.rohit3a.r3code.dev");
+        assert.equal(environment.appProtocol, "productname");
+        assert.equal(environment.stateDir, "/Users/alice/.productname/dev");
+        assert.equal(environment.appUserModelId, "app.productname.desktop.dev");
         assert.equal(
           yield* identity.resolveUserDataPath,
-          "/Users/alice/Library/Application Support/r3code-dev",
+          "/Users/alice/Library/Application Support/productname-dev",
         );
       }),
       {
@@ -286,8 +286,8 @@ describe("DesktopAppIdentity", () => {
         const environment = yield* DesktopEnvironment.DesktopEnvironment;
 
         assert.equal(environment.appFlavor, "r3");
-        assert.equal(environment.appProtocol, "r3code");
-        assert.equal(environment.baseDir, "/Users/alice/.r3-code");
+        assert.equal(environment.appProtocol, "productname");
+        assert.equal(environment.baseDir, "/Users/alice/.productname");
       }).pipe(
         Effect.ensuring(
           Effect.sync(() => {

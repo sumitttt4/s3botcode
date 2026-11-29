@@ -14,11 +14,10 @@ const r3Feed = (channel: "latest" | "nightly") =>
   `provider: github\nowner: rohit3a\nrepo: r3-code-releases\nchannel: ${channel}\nupdaterCacheDirName: r3code-updater\n`;
 const officialFeed = "provider: github\nowner: pingdotgg\nrepo: t3code\n";
 
-describe("R3 updates on Windows", () => {
-  it("names the releases page only where R3 has no feed", () => {
-    assert.include(r3UpdatesUnavailableReason("win32") ?? "", R3_RELEASES_PAGE);
-    assert.isNull(r3UpdatesUnavailableReason("darwin"));
-    assert.isNull(r3UpdatesUnavailableReason("linux"));
+describe("updates", () => {
+  it("names the releases page on every platform: this app has no update feed", () => {
+    for (const platform of ["win32", "darwin", "linux"] as const)
+      assert.include(r3UpdatesUnavailableReason(platform) ?? "", R3_RELEASES_PAGE);
   });
 
   it.effect("never follows a feed, T3 Code's or R3's, and never checks", () =>
@@ -31,35 +30,36 @@ describe("R3 updates on Windows", () => {
           feedUrl: "https://updates.example.com/t3code",
         },
       ];
-      for (const appUpdateYml of feeds) {
-        for (const policy of policies) {
-          const harness = makeHarness({
-            platform: "win32",
-            // The harness turns mock updates on; R3 must ignore them too.
-            env: { T3CODE_APP_FLAVOR: "r3" },
-            appVersion: "1.2.3-nightly.20261127.5.r3.1",
-            policy,
-            ...(appUpdateYml === undefined ? {} : { appUpdateYml }),
-          });
-          yield* Effect.scoped(
-            Effect.gen(function* () {
-              const updates = yield* DesktopUpdates.DesktopUpdates;
-              const desktopState = yield* DesktopState.DesktopState;
-              yield* updates.configure;
-              yield* TestClock.adjust("2 hours");
-              const state = yield* updates.getState;
-              assert.equal(state.status, "disabled");
-              assert.isFalse(state.enabled);
-              assert.include(state.message ?? "", R3_RELEASES_PAGE);
-              assert.isFalse((yield* updates.check("menu")).checked);
-              assert.isFalse(yield* Ref.get(desktopState.canInstallUpdates));
-              assert.equal(harness.checkCount(), 0);
-              assert.deepEqual(harness.feedUrls(), []);
-              assert.equal(harness.listenerCount(), 0);
-            }),
-          ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
+      for (const platform of ["win32", "darwin", "linux"] as const)
+        for (const appUpdateYml of feeds) {
+          for (const policy of policies) {
+            const harness = makeHarness({
+              platform,
+              // The harness turns mock updates on; R3 must ignore them too.
+              env: { T3CODE_APP_FLAVOR: "r3" },
+              appVersion: "1.2.3-nightly.20261127.5.r3.1",
+              policy,
+              ...(appUpdateYml === undefined ? {} : { appUpdateYml }),
+            });
+            yield* Effect.scoped(
+              Effect.gen(function* () {
+                const updates = yield* DesktopUpdates.DesktopUpdates;
+                const desktopState = yield* DesktopState.DesktopState;
+                yield* updates.configure;
+                yield* TestClock.adjust("2 hours");
+                const state = yield* updates.getState;
+                assert.equal(state.status, "disabled");
+                assert.isFalse(state.enabled);
+                assert.include(state.message ?? "", R3_RELEASES_PAGE);
+                assert.isFalse((yield* updates.check("menu")).checked);
+                assert.isFalse(yield* Ref.get(desktopState.canInstallUpdates));
+                assert.equal(harness.checkCount(), 0);
+                assert.deepEqual(harness.feedUrls(), []);
+                assert.equal(harness.listenerCount(), 0);
+              }),
+            ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
+          }
         }
-      }
     }),
   );
 

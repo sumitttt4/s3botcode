@@ -39,18 +39,18 @@ describe("R3 release plan", () => {
     assert.isBelow(compareSemverVersions(nightly.version, stable.version), 0);
     assert.isBelow(compareSemverVersions("0.1.14-r3.9", "0.1.14-r3.10"), 0);
     assert.deepEqual(releaseAssetNames(stable), [
-      "R3-Code-0.1.14-r3.2-arm64.dmg",
-      "R3-Code-0.1.14-r3.2-arm64.zip",
-      "R3-Code-0.1.14-r3.2-arm64.zip.blockmap",
+      "ProductName-0.1.14-r3.2-arm64.dmg",
+      "ProductName-0.1.14-r3.2-arm64.zip",
+      "ProductName-0.1.14-r3.2-arm64.zip.blockmap",
       "latest-mac.yml",
     ]);
     // electron-updater replaces an installed AppImage in place only when its name has no version.
     assert.deepEqual(releaseAssetNames(nightly, "linux"), [
-      "R3-Code-Nightly-x86_64.AppImage",
+      "ProductName-Nightly-x86_64.AppImage",
       "nightly-linux.yml",
     ]);
     assert.deepEqual(releaseAssetNames(stable, "linux"), [
-      "R3-Code-x86_64.AppImage",
+      "ProductName-x86_64.AppImage",
       "latest-linux.yml",
     ]);
   });
@@ -67,7 +67,7 @@ describe("R3 release plan", () => {
     "v0.1.14-r3.1+metadata",
   ])("rejects %s", (tag) => assert.isUndefined(planR3Release(tag)));
 
-  it.effect("bakes the feed into signed macOS release builds but not local ones", () =>
+  it.effect("bakes no update feed into signed macOS release builds or local ones", () =>
     Effect.gen(function* () {
       for (const plan of [nightly, stable]) {
         const config = yield* createBuildConfig(
@@ -82,16 +82,8 @@ describe("R3 release plan", () => {
           "arm64",
           "r3",
         );
-        assert.deepEqual(config.publish, [
-          {
-            provider: "github",
-            owner: "rohit3a",
-            repo: "r3-code-releases",
-            channel: plan.channel,
-            releaseType: plan.prerelease ? "prerelease" : "release",
-            updaterCacheDirName: "r3code-updater",
-          },
-        ]);
+        // This app ships no update feed, even in a signed release build.
+        assert.isNull(config.publish);
         assert.include(config.mac, { forceCodeSigning: true, notarize: true });
         assert.match(String(config.afterPack), /scripts\/r3-after-pack\.cjs$/);
         assert.include(config.dmg, { sign: true, writeUpdateInfo: false });
@@ -113,7 +105,7 @@ describe("R3 release plan", () => {
     }).pipe(Effect.provide(NodeServices.layer)),
   );
 
-  it.effect("bakes the R3 feed into Linux AppImages at a release version only", () =>
+  it.effect("bakes no update feed into Linux AppImages", () =>
     Effect.gen(function* () {
       const linux = (version: string, flavor: "r3" | "standard") =>
         createBuildConfig(
@@ -130,13 +122,11 @@ describe("R3 release plan", () => {
         );
       for (const plan of [nightly, stable]) {
         const config = yield* linux(plan.version, "r3");
-        assert.deepEqual(config.publish, [r3ReleaseFeed(plan.channel)]);
-        assert.deepEqual(config.extraMetadata, { name: "r3code" });
+        assert.isNull(config.publish);
+        assert.deepEqual(config.extraMetadata, { name: "productname" });
         assert.deepEqual((config.linux as { target: unknown }).target, ["AppImage"]);
-        const artifactName = (config.appImage as { artifactName: string }).artifactName
-          .replace("${arch}", "x86_64")
-          .replace("${ext}", "AppImage");
-        assert.equal(artifactName, plan.appImage);
+        // Without a feed the AppImage keeps its versioned default name.
+        assert.isUndefined(config.appImage);
       }
       const local = yield* linux(nightly.upstreamTag.slice(1), "r3");
       assert.isNull(local.publish);

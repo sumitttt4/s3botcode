@@ -581,12 +581,12 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         undefined,
       );
 
-      assert.equal(r3.productName, "R3 Code");
-      assert.equal(r3.appId, "com.rohit3a.r3code");
-      assert.equal(r3.artifactName, "R3-Code-${version}-${arch}.${ext}");
+      assert.equal(r3.productName, "ProductName");
+      assert.equal(r3.appId, "app.productname.desktop");
+      assert.equal(r3.artifactName, "ProductName-${version}-${arch}.${ext}");
       assert.isNull(r3.publish);
       assert.deepStrictEqual((r3.mac as { protocols: unknown[] }).protocols, [
-        { name: "R3 Code", schemes: ["r3code"] },
+        { name: "ProductName", schemes: ["productname"] },
       ]);
       assert.notProperty(
         (r3.mac as { extendInfo: Record<string, unknown> }).extendInfo,
@@ -1989,10 +1989,10 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
 
 it("uses custom R3 Code icon assets only for the fork flavor", () => {
   assert.deepEqual(resolveDesktopBuildIconAssets("1.2.3", "r3"), {
-    macIconPng: "assets/r3code/icon.png",
-    macIconIcns: "assets/r3code/icon.icns",
-    linuxIconPng: "assets/r3code/icon.png",
-    windowsIconIco: "assets/r3code/favicon.ico",
+    macIconPng: "assets/product/icon.png",
+    macIconIcns: "assets/product/icon.icns",
+    linuxIconPng: "assets/product/icon.png",
+    windowsIconIco: "assets/product/favicon.ico",
   });
   assert.equal(
     resolveDesktopBuildIconAssets("1.2.3", "standard").macIconPng,

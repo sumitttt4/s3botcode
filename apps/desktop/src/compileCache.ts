@@ -1,4 +1,5 @@
 // @effect-diagnostics nodeBuiltinImport:off
+import { PRODUCT_SLUG } from "@t3tools/shared/branding";
 import * as NodeModule from "node:module";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
@@ -13,8 +14,8 @@ try {
       process.platform === "linux"
         ? process.env.XDG_CACHE_HOME || NodePath.join(NodeOS.homedir(), ".cache")
         : NodeOS.tmpdir();
-    // The server prunes abandoned AppImage caches in this directory, so R3 Code keeps its own.
-    const app = process.env.T3CODE_APP_FLAVOR === "r3" ? "r3code" : "t3code";
+    // The server prunes abandoned AppImage caches in this directory, so this app keeps its own.
+    const app = process.env.T3CODE_APP_FLAVOR === "r3" ? PRODUCT_SLUG : "t3code";
     const directory = NodePath.join(cacheRoot, app, "compile-cache");
     const prepared =
       process.env.ELECTRON_RUN_AS_NODE === "1" &&

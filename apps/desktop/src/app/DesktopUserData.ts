@@ -1,3 +1,4 @@
+import { PRODUCT_SLUG } from "@t3tools/shared/branding";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
@@ -43,7 +44,10 @@ export const resolveUserDataPath = Effect.fn("desktop.userData.resolveUserDataPa
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     if (input.appFlavor === "r3") {
-      return path.join(input.appDataDirectory, input.isDevelopment ? "r3code-dev" : "r3code");
+      return path.join(
+        input.appDataDirectory,
+        input.isDevelopment ? `${PRODUCT_SLUG}-dev` : PRODUCT_SLUG,
+      );
     }
     const names = input.isDevelopment
       ? { current: "t3code-dev", legacy: "T3 Code (Dev)" }

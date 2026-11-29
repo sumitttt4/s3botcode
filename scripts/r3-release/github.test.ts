@@ -101,7 +101,7 @@ describe("platform-sealed R3 releases", () => {
     const required = [...uploaded(mac), ...uploaded(linux)];
     const withWindows = new Map([...seals, ["windows", windows] as const]);
     assert.deepEqual(releaseAssetNames(plan, "windows"), [
-      "R3-Code-0.1.14-nightly.20261127.5359.r3.1-x64.exe",
+      "ProductName-0.1.14-nightly.20261127.5359.r3.1-x64.exe",
     ]);
     assert.isUndefined(unpublishableReason(draft(required), seals, plan, sourceCommit));
     assert.isUndefined(

@@ -451,6 +451,9 @@ importers:
       '@types/node':
         specifier: 24.12.4
         version: 24.12.4
+      generaltranslation:
+        specifier: 9.5.9
+        version: 9.5.9
       knip:
         specifier: 6.34.0
         version: 6.34.0

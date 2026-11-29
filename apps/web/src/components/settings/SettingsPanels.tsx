@@ -37,6 +37,7 @@ import { resolvePastedPath } from "@t3tools/shared/path";
 import * as Equal from "effect/Equal";
 import * as Schema from "effect/Schema";
 import {
+  APP_BASE_NAME,
   APP_VERSION,
   HOSTED_APP_CHANNEL,
   HOSTED_APP_CHANNEL_LABEL,
@@ -375,9 +376,14 @@ function AboutVersionSection() {
         <SettingsRow
           {...setting("update-track")}
           description={
-            // R3 publishes Nightly builds on its own feed; the switch flow targets T3's npm package.
+            // This app ships no update feed; the switch flow targets T3's npm package.
             IS_R3_CODE ? (
-              gt("R3 Code follows its own Nightly releases.")
+              gt(
+                "{appName} doesn''t update itself yet. Download new versions from its releases page.",
+                {
+                  appName: APP_BASE_NAME,
+                },
+              )
             ) : nightlyDeniedBy !== undefined ? (
               selectedUpdateChannel === "nightly" ? (
                 gt(
@@ -2563,7 +2569,9 @@ export function AboutSettingsPanel() {
         {IS_R3_CODE ? (
           <SettingsRow
             title={gt("Fork notice")}
-            description={gt("Unofficial fork based on T3 Code source code.")}
+            description={gt(
+              "An unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or maintained by T3 Tools, Inc.",
+            )}
           />
         ) : null}
         {primaryPolicy ? (

@@ -1,4 +1,5 @@
 // @effect-diagnostics nodeBuiltinImport:off - scheme privileges must resolve packaged flavor metadata synchronously before Electron is ready.
+import { PRODUCT_SLUG } from "@t3tools/shared/branding";
 import * as NodeFS from "node:fs";
 
 import * as Context from "effect/Context";
@@ -133,7 +134,7 @@ function registerDesktopSchemePrivilegesSync(): void {
   if (resolveDesktopProtocolFlavor() === "r3") {
     Electron.protocol.registerSchemesAsPrivileged([
       {
-        scheme: "r3code",
+        scheme: PRODUCT_SLUG,
         privileges: {
           standard: true,
           secure: true,

@@ -554,7 +554,7 @@ describe("leftover cleanup", () => {
     assert.notOk(sameRelease("0.1.14-nightly.20261127.53590", "v0.1.14-nightly.20261127.5359"));
     assert.deepEqual(
       staleBuilds(
-        ["v1.0.0-abc123", "v2.0.0-def456", "R3-Code-0.1.13-arm64.dmg", "v2.0.0-x"],
+        ["v1.0.0-abc123", "v2.0.0-def456", "ProductName-0.1.13-arm64.dmg", "v2.0.0-x"],
         "v2.0.0-def456",
       ),
       ["v1.0.0-abc123"],

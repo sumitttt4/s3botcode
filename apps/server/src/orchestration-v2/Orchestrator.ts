@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "@t3tools/shared/branding";
 import type {
   OrchestrationV2ThreadLinkMetadata,
   GuestShareId,
@@ -17565,7 +17566,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             new OrchestratorCommandRejectedError({
               commandId: command.commandId,
               commandType: command.type,
-              cause: "R3 Code is restarting for an update.",
+              cause: `${PRODUCT_NAME} is restarting for an update.`,
             }),
           )
         : dispatch;

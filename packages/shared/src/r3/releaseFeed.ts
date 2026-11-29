@@ -1,3 +1,4 @@
+import { PRODUCT_AUTO_UPDATE_ENABLED } from "../branding.ts";
 import { fromYaml } from "../schemaYaml.ts";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -21,9 +22,12 @@ export function r3ReleaseFeed(channel: "latest" | "nightly") {
   } as const;
 }
 
-/** Platforms whose R3 builds update from the R3 feed: macOS apps and Linux AppImages. */
+/**
+ * Platforms whose builds update themselves from a release feed. None, for now: this app ships no
+ * update feed and must never follow T3 Code's or R3 Code's (see PRODUCT_AUTO_UPDATE_ENABLED).
+ */
 export const isR3UpdatePlatform = (platform: string) =>
-  platform === "darwin" || platform === "linux";
+  PRODUCT_AUTO_UPDATE_ENABLED && (platform === "darwin" || platform === "linux");
 
 function isR3ReleaseFeed(config: Readonly<Record<string, unknown>>): boolean {
   return (

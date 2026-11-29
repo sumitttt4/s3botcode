@@ -76,6 +76,7 @@
     "@effect/tsgo": "0.67.1",
     "@shadcn/lint": "0.1.5",
     "@types/node": "catalog:",
+    "generaltranslation": "9.5.9",
     "knip": "6.34.0",
     "vite-plus": "catalog:"
   },

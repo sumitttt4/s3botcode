@@ -24,9 +24,9 @@ it.each([
   },
   {
     flavor: "r3" as const,
-    expectedBase: "/home/alice/.r3-code",
-    expectedDevState: "/home/alice/.r3-code/dev",
-    expectedProdState: "/home/alice/.r3-code/userdata",
+    expectedBase: "/home/alice/.productname",
+    expectedDevState: "/home/alice/.productname/dev",
+    expectedProdState: "/home/alice/.productname/userdata",
   },
 ])(
   "resolves isolated state paths for flavor $flavor",
@@ -79,7 +79,7 @@ it.each(["/home/alice/.t3", "/home/alice/.t3/"])(
         t3Home: Option.some(inherited),
         appFlavor,
       });
-    assert.equal(resolve("r3"), "/home/alice/.r3-code");
+    assert.equal(resolve("r3"), "/home/alice/.productname");
     assert.equal(resolve("standard"), inherited);
   },
 );
@@ -92,3 +92,18 @@ it.each([
 ])("normalizes desktop flavor $input to $expected", ({ input, expected }) => {
   assert.equal(normalizeDesktopAppFlavor(input), expected);
 });
+
+it.each(["/home/alice/.r3-code", "/home/alice/.r3-code/", "/home/alice/.t3"])(
+  "keeps this app out of T3 Code's and R3 Code's homes when it inherits T3CODE_HOME=%s",
+  (inherited) => {
+    assert.equal(
+      resolveDesktopBaseDir({
+        homeDirectory: "/home/alice",
+        joinPath,
+        t3Home: Option.some(inherited),
+        appFlavor: "r3",
+      }),
+      "/home/alice/.productname",
+    );
+  },
+);
