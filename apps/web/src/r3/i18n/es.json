@@ -307,5 +307,20 @@
   "8fdfa9d05f077a5e": "Bot, {name}",
   "32ef652de613dbd4": "Browser profile",
   "333fbe0ae321ddb9": "Configured",
-  "2bc3819674e31891": "Configured"
+  "2bc3819674e31891": "Configured",
+  "23c236503f70ffa3": "Las programaciones y webhooks de este bot no se ejecutarán en {provider}: sus términos no confirman que se permitan ejecuciones sin supervisión. Elige un proveedor que lo permita en el ajuste de modelo del bot. No se usa nada más en su lugar.",
+  "79391aa6c529ec01": "este inicio de sesión",
+  "cc90653c5ec8e1cd": "Los términos de {provider} no permiten {signIn} en otras apps",
+  "141e2d786ee93205": "Términos del proveedor: permitido en esta app.",
+  "6f55cac20e761704": "Términos del proveedor: permitido aquí solo con una clave de API.",
+  "542806abb36452eb": "Términos del proveedor: este inicio de sesión no está permitido en otras apps.",
+  "a21e70e2eb42d822": "Términos del proveedor: no confirmados para esta app.",
+  "f3db2bacfe26de30": "Las rutinas pueden ejecutarse en él.",
+  "f6e03e63876bbade": "Las rutinas, programaciones y webhooks no se ejecutarán en él.",
+  "09b805a07f9ce0ef": "Puedes seguir usándolo en los hilos que inicies tú. Es tu decisión y tu riesgo: el proveedor puede suspender la cuenta. Las rutinas, programaciones y webhooks nunca se ejecutan en él. Una clave de API lo evita.",
+  "601c284b46b8fa54": "Leer los términos",
+  "79c9acda7b68c762": "Usar una clave de API",
+  "da4e25b7f3a0d1c2": "Entendido, continuar",
+  "8777f4713a5f7f99": "Algunos modelos gratuitos guardan tus datos o los usan para mejorar el modelo.",
+  "dce930d99de233a7": "Términos"
 }

@@ -63,7 +63,7 @@ import { useRightPanelStore } from "~/rightPanelStore";
 import { useProjects, useQuietThreadShell, useQuietThreadShells } from "~/state/entities";
 import { usePrimaryEnvironmentId } from "~/state/environments";
 import { previewEnvironment } from "~/state/preview";
-import { serverEnvironment } from "~/state/server";
+import { primaryServerProvidersAtom, serverEnvironment } from "~/state/server";
 import { threadEnvironment, useEnvironmentThread } from "~/state/threads";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { useOrchestrationCommand } from "~/state/use-orchestration-command";
@@ -231,6 +231,7 @@ function BotWorkspace({
   const threadShells = useQuietThreadShells();
   const projects = useProjects();
   const botsDefaultModelSelection = useAtomValue(botsDefaultModelSelectionAtom);
+  const serverProviders = useAtomValue(primaryServerProvidersAtom);
   const browserProfiles = useClientSettings((settings) =>
     resolveBrowserProfiles(settings.browserProfiles),
   );
@@ -366,6 +367,11 @@ function BotWorkspace({
   const botSchedules = botSchedulesForBot(scheduledTasks, bot.id);
   const modelSelectionForNewWork = () =>
     bot.preferredModelSelection ?? botsDefaultModelSelection ?? mainThreadShell?.modelSelection;
+  const routineInstanceId = modelSelectionForNewWork()?.instanceId;
+  const routineProvider =
+    routineInstanceId === undefined
+      ? null
+      : (serverProviders.find((provider) => provider.instanceId === routineInstanceId) ?? null);
 
   const showActionError = (title: string, error: unknown) => {
     toastManager.add({ type: "error", title, description: errorMessage(error) });
@@ -797,6 +803,7 @@ function BotWorkspace({
             }
             projects={workspaceProjects}
             recording={recording}
+            routineProvider={routineProvider}
             schedules={botSchedules}
           />
         </SheetPopup>

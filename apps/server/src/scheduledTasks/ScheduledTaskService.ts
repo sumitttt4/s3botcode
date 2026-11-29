@@ -60,6 +60,8 @@ import { userFacingDispatchErrorMessage } from "../orchestration-v2/UserFacingEr
 import * as SecretRequests from "../secrets/SecretRequests.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import * as BotStore from "../bots/BotStore.ts";
+import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
+import { unattendedRunBlockReason } from "@t3tools/shared/providerTerms";
 import * as DueHint from "../scheduling/DueHint.ts";
 import * as Scheduler from "../scheduling/Scheduler.ts";
 import { latestRootProviderFailure } from "@t3tools/shared/orchestrationV2ThreadError";
@@ -518,6 +520,24 @@ export const layer = Layer.effect(
     const readWebhookOrigin = yield* ScheduledTaskWebhookOrigin;
     const managedPolicy = yield* ManagedPolicy.ManagedPolicy;
     const botStore = yield* Effect.serviceOption(BotStore.BotStore);
+    const providerRegistry = yield* Effect.serviceOption(ProviderRegistry.ProviderRegistry);
+    // Runs nobody started go only to providers whose terms confirm unattended use (PROVIDER_TERMS.md).
+    const unattendedBlock = Effect.fn("ScheduledTaskService.unattendedBlock")(function* (
+      task: ScheduledTask,
+    ) {
+      if (Option.isNone(providerRegistry)) return null;
+      const shell =
+        task.threadId === null
+          ? null
+          : yield* threadManagement
+              .getThreadShell(ThreadId.make(task.threadId))
+              .pipe(Effect.orElseSucceed(() => null));
+      const instanceId = shell?.modelSelection.instanceId ?? task.modelSelection.instanceId;
+      const providers = yield* providerRegistry.value.getProviders;
+      return unattendedRunBlockReason(
+        providers.find((provider) => provider.instanceId === instanceId),
+      );
+    });
     const webhookPolicyOrganization = ManagedPolicy.deniedBy(managedPolicy, "webhookTasks");
     // Existing webhook tasks stay stored but report why they do not run.
     const webhookPolicyBlock =
@@ -1104,6 +1124,15 @@ export const layer = Layer.effect(
                     ? "The task was paused before this delivery ran."
                     : null;
           if (reason !== null) return yield* new WebhookDeliverySkipped({ reason });
+        }
+        if (trigger !== "manual") {
+          const blocked = yield* unattendedBlock(active);
+          if (blocked !== null) {
+            if (webhook !== undefined)
+              return yield* new WebhookDeliverySkipped({ reason: blocked });
+            yield* rescheduleMissedRun(active, startedAt, "provider terms", blocked);
+            return { task: active, threadId: null, dispatchFailed: false };
+          }
         }
 
         if (webhook === undefined) yield* markRunning(active.id, startedAtIso);

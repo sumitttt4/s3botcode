@@ -104,7 +104,9 @@ vi.mock("@effect/atom-react", async (importOriginal) => ({
       ? "ready"
       : atom === "bots-default-model"
         ? null
-        : [workspaceViewFixture.bot],
+        : atom === "primary-server-providers"
+          ? []
+          : [workspaceViewFixture.bot],
 }));
 
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
@@ -150,6 +152,7 @@ vi.mock("~/state/environments", async (importOriginal) => ({
 vi.mock("~/state/preview", () => ({ previewEnvironment: { open: {} } }));
 vi.mock("~/state/server", () => ({
   serverEnvironment: { scheduledTasksLive: () => ({ kind: "scheduled-tasks" }) },
+  primaryServerProvidersAtom: "primary-server-providers",
 }));
 vi.mock("~/state/threads", () => ({
   threadEnvironment: { startTurn: {} },

@@ -11,6 +11,7 @@ import {
   ProviderStatusBanner,
 } from "./ProviderStatusBanner";
 import { dismissThreadErrorBannerForSession, ThreadErrorBanner } from "./ThreadErrorBanner";
+import { ProviderTermsNotice, type ProviderTermsNoticeState } from "../bots/ProviderTermsNotice";
 
 /**
  * The banners pinned above the timeline. The dismiss handlers are built here from plain
@@ -20,6 +21,7 @@ export function ChatBannerLane(props: {
   environmentId: EnvironmentId;
   providerStatus: ServerProvider | null;
   providerStatusDismissalKey: string | null;
+  providerTermsNotice: ProviderTermsNoticeState | null;
   onOpenProviderSetup: (instanceId: ProviderInstanceId) => void;
   threadId: ThreadId;
   threadError: string | null;
@@ -47,6 +49,10 @@ export function ChatBannerLane(props: {
         environmentId={props.environmentId}
         status={providerStatus}
         onDismiss={() => dismissProviderStatusBannerForSession(providerStatusDismissalKey)}
+        onOpenProviderSetup={onOpenProviderSetup}
+      />
+      <ProviderTermsNotice
+        notice={props.providerTermsNotice}
         onOpenProviderSetup={onOpenProviderSetup}
       />
       <ThreadErrorBanner

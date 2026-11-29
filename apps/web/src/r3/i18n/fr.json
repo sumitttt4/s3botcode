@@ -307,5 +307,20 @@
   "8fdfa9d05f077a5e": "Bot, {name}",
   "32ef652de613dbd4": "Browser profile",
   "333fbe0ae321ddb9": "Configured",
-  "2bc3819674e31891": "Configured"
+  "2bc3819674e31891": "Configured",
+  "23c236503f70ffa3": "Les planifications et webhooks de ce bot ne s’exécuteront pas sur {provider} : ses conditions ne confirment pas que les exécutions sans surveillance sont autorisées. Choisissez un fournisseur qui l’autorise dans le réglage de modèle du bot. Rien d’autre n’est utilisé à sa place.",
+  "79391aa6c529ec01": "cette connexion",
+  "cc90653c5ec8e1cd": "Les conditions de {provider} n’autorisent pas {signIn} dans d’autres apps",
+  "141e2d786ee93205": "Conditions du fournisseur : autorisé dans cette app.",
+  "6f55cac20e761704": "Conditions du fournisseur : autorisé ici uniquement avec une clé API.",
+  "542806abb36452eb": "Conditions du fournisseur : cette connexion n’est pas autorisée dans d’autres apps.",
+  "a21e70e2eb42d822": "Conditions du fournisseur : non confirmées pour cette app.",
+  "f3db2bacfe26de30": "Les routines peuvent s’exécuter dessus.",
+  "f6e03e63876bbade": "Les routines, planifications et webhooks ne s’exécuteront pas dessus.",
+  "09b805a07f9ce0ef": "Vous pouvez continuer à l’utiliser dans les fils que vous lancez vous-même. C’est votre choix et votre risque : le fournisseur peut suspendre le compte. Les routines, planifications et webhooks ne s’exécutent jamais dessus. Une clé API évite cela.",
+  "601c284b46b8fa54": "Lire les conditions",
+  "79c9acda7b68c762": "Utiliser une clé API",
+  "da4e25b7f3a0d1c2": "J’ai compris, continuer",
+  "8777f4713a5f7f99": "Certains modèles gratuits conservent vos données ou les utilisent pour améliorer le modèle.",
+  "dce930d99de233a7": "Conditions"
 }

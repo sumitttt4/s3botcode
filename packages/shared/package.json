@@ -503,6 +503,10 @@
       "types": "./src/branding.ts",
       "import": "./src/branding.ts"
     },
+    "./providerTerms": {
+      "types": "./src/r3/providerTerms.ts",
+      "import": "./src/r3/providerTerms.ts"
+    },
     "./r3ReleaseFeed": {
       "types": "./src/r3/releaseFeed.ts",
       "import": "./src/r3/releaseFeed.ts"

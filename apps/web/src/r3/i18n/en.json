@@ -307,5 +307,20 @@
   "8fdfa9d05f077a5e": "Bot, {name}",
   "32ef652de613dbd4": "Browser profile",
   "333fbe0ae321ddb9": "Configured",
-  "2bc3819674e31891": "Configured"
+  "2bc3819674e31891": "Configured",
+  "23c236503f70ffa3": "Schedules and webhooks for this bot won't run on {provider}: its terms don't confirm that runs with nobody watching are allowed. Choose a provider that allows it in the bot's model setting. Nothing else is used in its place.",
+  "79391aa6c529ec01": "this sign-in",
+  "cc90653c5ec8e1cd": "{provider}'s terms don't allow {signIn} in other apps",
+  "141e2d786ee93205": "Provider terms: allowed in this app.",
+  "6f55cac20e761704": "Provider terms: allowed here with an API key only.",
+  "542806abb36452eb": "Provider terms: this sign-in is not allowed in other apps.",
+  "a21e70e2eb42d822": "Provider terms: not confirmed for this app.",
+  "f3db2bacfe26de30": "Routines can run on it.",
+  "f6e03e63876bbade": "Routines, schedules and webhooks won't run on it.",
+  "09b805a07f9ce0ef": "You can still use it in threads you start yourself. That is your choice and your risk: the provider may suspend the account. Routines, schedules and webhooks never run on it. An API key avoids this.",
+  "601c284b46b8fa54": "Read the terms",
+  "79c9acda7b68c762": "Use an API key",
+  "da4e25b7f3a0d1c2": "I understand, continue",
+  "8777f4713a5f7f99": "Some free models keep your data or use it to improve the model.",
+  "dce930d99de233a7": "Terms"
 }

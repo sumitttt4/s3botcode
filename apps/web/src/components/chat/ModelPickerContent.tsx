@@ -32,6 +32,7 @@ import { ModelListRow } from "./ModelListRow";
 import { ModelPickerSidebar } from "./ModelPickerSidebar";
 import { useProviderWorkspaceSnapshotRefresh } from "./useProviderWorkspaceSnapshotRefresh";
 import { getProviderStatusMessage, hasProviderSetup } from "./ProviderStatusBanner";
+import { ProviderTermsLine } from "../bots/ProviderTermsNotice";
 import {
   modelPickerLegacySectionKey,
   modelPickerModelKey,
@@ -1252,6 +1253,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
               onRequestClose={onRequestClose}
               onOpenProviderSetup={onOpenProviderSetup}
             />
+            {selectedEntry ? <ProviderTermsLine provider={selectedEntry.snapshot} /> : null}
             {props.listFooter}
           </div>
         </Combobox>

@@ -12,6 +12,7 @@ import type {
   RuntimeMode,
   ScheduledTask,
   ScheduledTaskUpsertSchedule,
+  ServerProvider,
   ThreadId,
 } from "@t3tools/contracts";
 import { msg, T, useGT, useMessages } from "gt-react";
@@ -128,6 +129,8 @@ export interface BotWorkspaceRightPanelProps {
   readonly memoryFiles: readonly BotMemoryFile[];
   readonly playbooks: readonly BotPlaybook[];
   readonly schedules: readonly ScheduledTask[];
+  /** The provider new routine runs use; null when the server will pick one. */
+  readonly routineProvider?: ServerProvider | null | undefined;
   readonly browserProfiles: readonly BrowserProfile[];
   readonly connectedApps: readonly BotConnectedAppItem[];
   readonly recording: BotShowMeRecordingState;
@@ -406,6 +409,7 @@ export function BotWorkspaceRightPanel(props: BotWorkspaceRightPanelProps) {
                   onToggleSchedule={props.onToggleSchedule}
                   prefillPlaybook={schedulePrefill}
                   projects={props.launchProjects ?? props.projects}
+                  routineProvider={props.routineProvider ?? null}
                   schedules={props.schedules}
                 />
               ) : null}

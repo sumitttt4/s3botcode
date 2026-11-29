@@ -307,5 +307,20 @@
   "8fdfa9d05f077a5e": "Bot, {name}",
   "32ef652de613dbd4": "Browser profile",
   "333fbe0ae321ddb9": "Configured",
-  "2bc3819674e31891": "Configured"
+  "2bc3819674e31891": "Configured",
+  "23c236503f70ffa3": "Zeitpläne und Webhooks dieses Bots laufen nicht mit {provider}: Die Bedingungen des Anbieters bestätigen nicht, dass Ausführungen ohne Aufsicht erlaubt sind. Wähle in der Modelleinstellung des Bots einen Anbieter, der das erlaubt. Es wird nichts anderes stattdessen verwendet.",
+  "79391aa6c529ec01": "diese Anmeldung",
+  "cc90653c5ec8e1cd": "Die Bedingungen von {provider} erlauben {signIn} nicht in anderen Apps",
+  "141e2d786ee93205": "Anbieterbedingungen: in dieser App erlaubt.",
+  "6f55cac20e761704": "Anbieterbedingungen: hier nur mit API-Schlüssel erlaubt.",
+  "542806abb36452eb": "Anbieterbedingungen: diese Anmeldung ist in anderen Apps nicht erlaubt.",
+  "a21e70e2eb42d822": "Anbieterbedingungen: für diese App nicht bestätigt.",
+  "f3db2bacfe26de30": "Routinen können damit laufen.",
+  "f6e03e63876bbade": "Routinen, Zeitpläne und Webhooks laufen damit nicht.",
+  "09b805a07f9ce0ef": "Du kannst sie weiter in Threads verwenden, die du selbst startest. Das ist deine Entscheidung und dein Risiko: Der Anbieter kann das Konto sperren. Routinen, Zeitpläne und Webhooks laufen nie damit. Ein API-Schlüssel vermeidet das.",
+  "601c284b46b8fa54": "Bedingungen lesen",
+  "79c9acda7b68c762": "API-Schlüssel verwenden",
+  "da4e25b7f3a0d1c2": "Verstanden, fortfahren",
+  "8777f4713a5f7f99": "Manche kostenlosen Modelle speichern deine Daten oder nutzen sie, um das Modell zu verbessern.",
+  "dce930d99de233a7": "Bedingungen"
 }

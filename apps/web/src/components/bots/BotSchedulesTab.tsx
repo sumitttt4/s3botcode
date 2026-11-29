@@ -3,6 +3,7 @@ import type {
   ScheduledTask,
   ScheduledTaskSchedule,
   ScheduledTaskUpsertSchedule,
+  ServerProvider,
 } from "@t3tools/contracts";
 import { msg, T, useGT, useLocale, useMessages } from "gt-react";
 import { Clock3, Play, Plus, Trash2, Webhook } from "lucide-react";
@@ -10,6 +11,8 @@ import { useState } from "react";
 
 import { m, type MessageResolver } from "~/i18n/messages";
 import { Alert, AlertDescription } from "~/components/ui/alert";
+import { providerTermsRoute } from "@t3tools/shared/providerTerms";
+import { formatProviderDriverKindLabel } from "~/providerModels";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -46,6 +49,8 @@ export interface BotSchedulesTabProps {
     | undefined;
   readonly onRunSchedule?: ((id: ScheduledTask["id"]) => BotWorkspaceActionResult) | undefined;
   readonly onDeleteSchedule?: ((id: ScheduledTask["id"]) => BotWorkspaceActionResult) | undefined;
+  /** The provider this bot's routine runs use; null when the server picks one at run time. */
+  readonly routineProvider?: ServerProvider | null | undefined;
 }
 
 type TriggerMode = "interval" | "fixed_time" | "once" | "webhook";
@@ -248,6 +253,21 @@ export function BotSchedulesTab(props: BotSchedulesTabProps) {
             {props.schedules.length}
           </Badge>
         </div>
+        {props.routineProvider &&
+        providerTermsRoute(props.routineProvider).unattended !== "allowed" ? (
+          <Alert variant="warning" data-testid="routine-terms-block">
+            <AlertDescription>
+              {gt(
+                "Schedules and webhooks for this bot won't run on {provider}: its terms don't confirm that runs with nobody watching are allowed. Choose a provider that allows it in the bot's model setting. Nothing else is used in its place.",
+                {
+                  provider:
+                    props.routineProvider.displayName?.trim() ||
+                    formatProviderDriverKindLabel(props.routineProvider.driver),
+                },
+              )}
+            </AlertDescription>
+          </Alert>
+        ) : null}
         {props.schedules.length === 0 ? (
           <p className="flex items-center gap-2 text-xs text-muted-foreground">
             <Clock3 aria-hidden className="size-3.5 shrink-0" />

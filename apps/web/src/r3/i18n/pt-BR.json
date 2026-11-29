@@ -307,5 +307,20 @@
   "8fdfa9d05f077a5e": "Bot, {name}",
   "32ef652de613dbd4": "Browser profile",
   "333fbe0ae321ddb9": "Configured",
-  "2bc3819674e31891": "Configured"
+  "2bc3819674e31891": "Configured",
+  "23c236503f70ffa3": "Os agendamentos e webhooks deste bot não serão executados em {provider}: os termos dele não confirmam que execuções sem ninguém acompanhando são permitidas. Escolha um provedor que permita isso na configuração de modelo do bot. Nada mais é usado no lugar.",
+  "79391aa6c529ec01": "este login",
+  "cc90653c5ec8e1cd": "Os termos de {provider} não permitem {signIn} em outros apps",
+  "141e2d786ee93205": "Termos do provedor: permitido neste app.",
+  "6f55cac20e761704": "Termos do provedor: permitido aqui apenas com uma chave de API.",
+  "542806abb36452eb": "Termos do provedor: este login não é permitido em outros apps.",
+  "a21e70e2eb42d822": "Termos do provedor: não confirmados para este app.",
+  "f3db2bacfe26de30": "Rotinas podem ser executadas nele.",
+  "f6e03e63876bbade": "Rotinas, agendamentos e webhooks não serão executados nele.",
+  "09b805a07f9ce0ef": "Você ainda pode usá-lo em conversas que você mesmo inicia. A escolha e o risco são seus: o provedor pode suspender a conta. Rotinas, agendamentos e webhooks nunca são executados nele. Uma chave de API evita isso.",
+  "601c284b46b8fa54": "Ler os termos",
+  "79c9acda7b68c762": "Usar uma chave de API",
+  "da4e25b7f3a0d1c2": "Entendi, continuar",
+  "8777f4713a5f7f99": "Alguns modelos gratuitos guardam seus dados ou os usam para melhorar o modelo.",
+  "dce930d99de233a7": "Termos"
 }

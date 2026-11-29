@@ -307,5 +307,20 @@
   "8fdfa9d05f077a5e": "Bot, {name}",
   "32ef652de613dbd4": "Browser profile",
   "333fbe0ae321ddb9": "Configured",
-  "2bc3819674e31891": "Configured"
+  "2bc3819674e31891": "Configured",
+  "23c236503f70ffa3": "Den här botens scheman och webhooks körs inte på {provider}: leverantörens villkor bekräftar inte att körningar utan tillsyn är tillåtna. Välj en leverantör som tillåter det i botens modellinställning. Inget annat används i stället.",
+  "79391aa6c529ec01": "den här inloggningen",
+  "cc90653c5ec8e1cd": "Villkoren för {provider} tillåter inte {signIn} i andra appar",
+  "141e2d786ee93205": "Leverantörens villkor: tillåtet i den här appen.",
+  "6f55cac20e761704": "Leverantörens villkor: tillåtet här endast med en API-nyckel.",
+  "542806abb36452eb": "Leverantörens villkor: den här inloggningen är inte tillåten i andra appar.",
+  "a21e70e2eb42d822": "Leverantörens villkor: inte bekräftade för den här appen.",
+  "f3db2bacfe26de30": "Rutiner kan köras på den.",
+  "f6e03e63876bbade": "Rutiner, scheman och webhooks körs inte på den.",
+  "09b805a07f9ce0ef": "Du kan fortfarande använda den i trådar som du själv startar. Det är ditt val och din risk: leverantören kan stänga av kontot. Rutiner, scheman och webhooks körs aldrig på den. En API-nyckel undviker detta.",
+  "601c284b46b8fa54": "Läs villkoren",
+  "79c9acda7b68c762": "Använd en API-nyckel",
+  "da4e25b7f3a0d1c2": "Jag förstår, fortsätt",
+  "8777f4713a5f7f99": "Vissa gratismodeller sparar dina data eller använder dem för att förbättra modellen.",
+  "dce930d99de233a7": "Villkor"
 }
