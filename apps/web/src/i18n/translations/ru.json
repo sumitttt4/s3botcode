@@ -13048,5 +13048,8 @@
   "0d50b5bfe7151ece": "Не удалось скачать файл",
   "eb1fd384ad5919dd": "Внутренняя заметка",
   "b45f0b467e9406d0": "Ответить клиенту",
-  "7bd5e60019b664e2": "R3 Code следует собственным выпускам Nightly."
+  "7bd5e60019b664e2": "R3 Code следует собственным выпускам Nightly.",
+  "da7597df55903d52": "{appName} doesn''t update itself yet. Download new versions from its releases page.",
+  "da8e0e3e6854b03a": "An unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or maintained by T3 Tools, Inc.",
+  "d89f0b6f12fb00f2": "{appName} home"
 }

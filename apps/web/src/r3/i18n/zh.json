@@ -167,7 +167,6 @@
   "5e0e2614707c1580": "恢复上一版本",
   "085f3d64c434cafd": "Bots",
   "94bd5ab8a5b98247": "Fork notice",
-  "c1bcf5a61b615de6": "Unofficial fork based on T3 Code source code.",
   "3fbbdd5cea3d7719": "Any bot without its own preferred model runs on this model and effort. Unset, bots use the workspace default model.",
   "66f56291dc4bc3ee": "Default model for bots",
   "d67a9f25ae9d80d8": "bot model effort reasoning automation agent default",
@@ -175,7 +174,6 @@
   "fc3e4c50e72d6e8c": "Expand {bot}",
   "98640121e96e9c80": "{name} · {status}",
   "b6363a52eb8619d8": "Bots",
-  "4416126c7c13e152": "R3 Code home",
   "fbc52e48bd9a1d79": "可提及的机器人",
   "8d2e12343e29bc1a": "提及建议",
   "2feeb8fa9b897643": "机器人设计师",
@@ -307,5 +305,7 @@
   "e92d604fd8225fdf": "Opening this bot's chat…",
   "ae4ee49c01c45edf": "Bot",
   "8fdfa9d05f077a5e": "Bot, {name}",
-  "32ef652de613dbd4": "Browser profile"
+  "32ef652de613dbd4": "Browser profile",
+  "333fbe0ae321ddb9": "Configured",
+  "2bc3819674e31891": "Configured"
 }

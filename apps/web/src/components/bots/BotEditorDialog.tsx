@@ -672,8 +672,9 @@ function BotEditorBody({
                                   : "warning"
                             }
                           >
+                            {/* Configured, not verified: the server only sees a credential or endpoint. */}
                             {app.status === "connected" ? (
-                              <T>Connected</T>
+                              <T>Configured</T>
                             ) : app.status === "available" ? (
                               <T>Available</T>
                             ) : (

@@ -87,8 +87,10 @@ const RUNTIME_MODE_OPTIONS = [
   { value: "full-access", label: msg("Full access") },
 ] as const;
 
+// "connected" means a credential or endpoint is configured; the server does not verify that it
+// works, so the label says only what is known.
 const APP_STATUS_LABELS: Record<BotConnectedAppStatusContract, string> = {
-  connected: msg("Connected"),
+  connected: msg("Configured", { $context: "connected app status" }),
   available: msg("Available"),
   needs_config: msg("Needs setup"),
 };
