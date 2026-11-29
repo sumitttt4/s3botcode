@@ -19,7 +19,8 @@ permissions:
 
 concurrency:
   group: product-windows-${{ github.ref }}
-  cancel-in-progress: true
+  # Installer builds take a while; queue new ones instead of throwing away a run in progress.
+  cancel-in-progress: false
 
 jobs:
   windows:
