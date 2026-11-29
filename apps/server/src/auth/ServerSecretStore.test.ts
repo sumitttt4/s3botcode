@@ -273,3 +273,20 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("ServerSecretStor
     }).pipe(Effect.provide(layerRenameFailureSecretStore())),
   );
 });
+
+it("maps secret names to file names Windows accepts", () => {
+  assert.equal(
+    ServerSecretStore.secretFileStem("bot-connected-app:composio:api-key"),
+    "bot-connected-app%3Acomposio%3Aapi-key",
+  );
+  assert.equal(
+    ServerSecretStore.secretFileStem('a*b?c"d<e>f|g%h'),
+    "a%2Ab%3Fc%22d%3Ce%3Ef%7Cg%25h",
+  );
+  assert.equal(ServerSecretStore.secretFileStem("plain-name_1.2"), "plain-name_1.2");
+  // Distinct names never share a file.
+  assert.notEqual(
+    ServerSecretStore.secretFileStem("a:b"),
+    ServerSecretStore.secretFileStem("a%3Ab"),
+  );
+});

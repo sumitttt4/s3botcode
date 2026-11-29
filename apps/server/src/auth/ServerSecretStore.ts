@@ -18,6 +18,13 @@ const secretStoreErrorContext = {
   cause: Schema.Defect(),
 };
 
+/** `name` with `%` and the characters Windows forbids in file names percent-encoded. */
+export const secretFileStem = (name: string): string =>
+  name.replace(
+    /[%:*?"<>|]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`,
+  );
+
 export class SecretStoreSecureError extends Schema.TaggedError<SecretStoreSecureError>()(
   "SecretStoreSecureError",
   {
@@ -183,10 +190,12 @@ export const make = Effect.gen(function* () {
   );
 
   // Some names carry text from outside the server; one with a separator would leave the directory.
+  // Characters Windows forbids in file names (bots name secrets like `bot-connected-app:x:y`) are
+  // percent-encoded on every platform, so a data folder reads the same wherever it is opened.
   const resolveSecretPath = (name: string): Effect.Effect<string, SecretStoreNameError> =>
     /[/\\\0]/.test(name)
       ? Effect.fail(new SecretStoreNameError({ resource: `secret ${JSON.stringify(name)}` }))
-      : Effect.succeed(path.join(serverConfig.secretsDir, `${name}.bin`));
+      : Effect.succeed(path.join(serverConfig.secretsDir, `${secretFileStem(name)}.bin`));
   const emptySecretRepair = yield* Semaphore.make(1);
   const isMissingOrNonEmpty = (secret: Option.Option<Uint8Array>) =>
     Option.isNone(secret) || secret.value.byteLength > 0;
