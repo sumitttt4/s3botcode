@@ -96,6 +96,8 @@ export const BotRecord = Schema.Struct({
   provenance: Schema.optional(BotProvenance),
   canCreateBots: Schema.optional(Schema.Boolean),
   template: Schema.optional(BotTemplate),
+  /** False stops the bot reading or writing its memory notes. Absent means on. */
+  memoryEnabled: Schema.optional(Schema.Boolean),
 });
 export type BotRecord = typeof BotRecord.Type;
 
@@ -237,6 +239,7 @@ export const BotUpdateInput = Schema.Struct({
   mainThreadId: Schema.optional(Schema.NullOr(ThreadId)),
   archived: Schema.optional(Schema.Boolean),
   canCreateBots: Schema.optional(Schema.Boolean),
+  memoryEnabled: Schema.optional(Schema.Boolean),
 });
 export type BotUpdateInput = typeof BotUpdateInput.Type;
 
@@ -342,6 +345,8 @@ const {
 const {
   canCreateBots: _grant,
   mainThreadId: _updateMainThreadId,
+  // Only the user turns a bot's memory on or off.
+  memoryEnabled: _memoryEnabled,
   ...agentUpdateFields
 } = BotUpdateInput.fields;
 

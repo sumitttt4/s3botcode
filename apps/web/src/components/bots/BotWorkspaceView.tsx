@@ -651,6 +651,9 @@ function BotWorkspace({
   const onSyncIdentityFromDisk = useStableCallback(() =>
     identityFile === undefined ? undefined : updateBotFields({ rolePrompt: identityFile.content }),
   );
+  const onSetMemoryEnabled = useStableCallback((memoryEnabled: boolean) =>
+    updateBotFields({ memoryEnabled }),
+  );
   const onRestoreIdentity = useStableCallback(() =>
     updateBotFields({ rolePrompt: bot.rolePrompt }),
   );
@@ -891,6 +894,7 @@ function BotWorkspace({
             onStartShowMeRecording={onStartShowMeRecording}
             onStopShowMeRecording={onStopShowMeRecording}
             onSyncIdentityFromDisk={onSyncIdentityFromDisk}
+            onSetMemoryEnabled={onSetMemoryEnabled}
             onToggleProject={onToggleProject}
             onToggleSchedule={onToggleSchedule}
             onUpdateRuntimeMode={onUpdateRuntimeMode}

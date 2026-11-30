@@ -83,7 +83,14 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
         )
       }
     >
-      <div className="ms-7.5 flex min-w-0 flex-col gap-1 pb-1 text-xs">
+      <div
+        className={
+          canRespond && onRespondToApproval
+            ? "ms-7.5 mt-1 mb-2 flex min-w-0 flex-col gap-2 rounded-lg border border-warning/40 bg-warning-surface px-3 py-2.5 text-xs"
+            : "ms-7.5 flex min-w-0 flex-col gap-1 pb-1 text-xs"
+        }
+        data-approval-card={canRespond && onRespondToApproval ? "" : undefined}
+      >
         {pushHooks ? <PushHooksApprovalDetails pushHooks={pushHooks} /> : null}
         {approval.appName ? (
           <span className="text-muted-foreground wrap-anywhere">{approval.appName}</span>
@@ -94,17 +101,14 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {canRespond ? (
             <>
-              <span className="inline-flex items-center gap-1 text-warning">
-                <ShieldIcon aria-hidden className="size-3 shrink-0" />
-                <T>Waiting for approval</T>
+              <span className="me-auto inline-flex items-center gap-1 font-medium text-warning-foreground">
+                <ShieldIcon aria-hidden className="size-3.5 shrink-0" />
+                <T>Needs your OK before it runs</T>
               </span>
               {onRespondToApproval ? (
                 <>
-                  <span aria-hidden className="text-muted-foreground">
-                    ·
-                  </span>
                   <ComposerPendingApprovalActions
-                    presentation="inline"
+                    presentation="composer"
                     requestId={approval.requestId}
                     disabled={!canOperateThread}
                     isResponding={respondingRequestIds.includes(approval.requestId)}

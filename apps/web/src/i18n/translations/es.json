@@ -13048,5 +13048,16 @@
   "da7597df55903d52": "{appName} doesn''t update itself yet. Download new versions from its releases page.",
   "da8e0e3e6854b03a": "An unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or maintained by T3 Tools, Inc.",
   "d89f0b6f12fb00f2": "Inicio de {appName}",
-  "a78d6efbfd9cdf2c": "fondo shader papel tramado puntos grano textura"
+  "a78d6efbfd9cdf2c": "fondo shader papel tramado puntos grano textura",
+  "fc18c35aa223a80d": "Denegar",
+  "13eb060b00cd2219": "Permitir",
+  "17e5df302c7f6afe": "Necesita tu visto bueno antes de ejecutarse",
+  "a553be36e93303cd": "Listo",
+  "874d3705b30da727": "Sin sesión iniciada",
+  "65df34f35e6682ac": "No funciona",
+  "f189d96e3534f165": "Permitido aquí",
+  "68fed9eb654435df": "Solo clave de API",
+  "0eb03cd4d9d39817": "Inicio de sesión no permitido aquí",
+  "1f1502feaa0bf110": "Términos no confirmados",
+  "23439109bdfaee3f": "Estado de los proveedores"
 }

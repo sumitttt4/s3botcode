@@ -460,6 +460,7 @@ const make = Effect.gen(function* () {
     const projectTitle = yield* projectTitleFor(thread);
     const linkedPrUrls = visiblePullRequests(thread).map((link) => link.url);
     for (const bot of bots.values()) {
+      if (bot.memoryEnabled === false) continue;
       yield* memoryUpkeep.value
         .recordRunOutcome({
           bot,

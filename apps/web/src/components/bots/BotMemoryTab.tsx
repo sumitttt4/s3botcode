@@ -9,6 +9,7 @@ import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Skeleton } from "~/components/ui/skeleton";
+import { Switch } from "~/components/ui/switch";
 import { Textarea } from "~/components/ui/textarea";
 import { cn } from "~/lib/utils";
 
@@ -23,6 +24,9 @@ export interface BotMemoryTabProps {
   readonly onSyncIdentity?: (() => BotWorkspaceActionResult) | undefined;
   /** Rewrites IDENTITY.md from the bot's saved role. */
   readonly onRestoreIdentity?: (() => BotWorkspaceActionResult) | undefined;
+  /** Whether the bot reads and writes its memory notes; absent means on. */
+  readonly memoryEnabled?: boolean | undefined;
+  readonly onSetMemoryEnabled?: ((enabled: boolean) => BotWorkspaceActionResult) | undefined;
 }
 
 const FILE_KIND_LABELS: Record<BotMemoryFileKind, string> = {
@@ -148,13 +152,38 @@ export function BotMemoryTab(props: BotMemoryTabProps) {
 
   if (props.loading) return <MemorySkeleton />;
 
+  const memoryEnabled = props.memoryEnabled !== false;
   return (
     <div className="space-y-5">
+      <section className="flex items-start justify-between gap-4 rounded-lg border border-border bg-card p-4">
+        <div className="min-w-0">
+          <Label htmlFor="bot-memory-enabled">
+            <T>Let this bot use memory</T>
+          </Label>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {memoryEnabled ? (
+              <T>It reads its notes at the start of each turn and keeps them up to date.</T>
+            ) : (
+              <T>
+                It starts each turn without its notes and does not change them. Its role and
+                playbooks still apply.
+              </T>
+            )}
+          </p>
+        </div>
+        <Switch
+          checked={memoryEnabled}
+          disabled={!props.onSetMemoryEnabled}
+          id="bot-memory-enabled"
+          onCheckedChange={(checked) => void props.onSetMemoryEnabled?.(Boolean(checked))}
+        />
+      </section>
+
       {props.identityDrift ? (
         <Alert variant="warning">
           <CircleAlert aria-hidden />
           <AlertTitle>
-            <T>IDENTITY.md was changed outside R3 Code</T>
+            <T>IDENTITY.md was changed outside this app</T>
           </AlertTitle>
           <AlertDescription>
             <T>Use the file as this bot's role, or restore the role it had.</T>
@@ -192,7 +221,7 @@ export function BotMemoryTab(props: BotMemoryTabProps) {
       <section className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-foreground">
-            <T>Memory files</T>
+            <T>Notes</T>
           </h3>
           <Badge size="sm" variant="outline">
             {files.length}
@@ -289,7 +318,7 @@ export function BotMemoryTab(props: BotMemoryTabProps) {
       <section className="rounded-lg border border-border bg-card p-4">
         <div className="space-y-2">
           <Label htmlFor="bot-memory-topic-name">
-            <T>New note</T>
+            <T>Add a note</T>
           </Label>
           <div className="flex gap-2">
             <Input

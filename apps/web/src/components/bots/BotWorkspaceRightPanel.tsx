@@ -161,6 +161,7 @@ export interface BotWorkspaceRightPanelProps {
   readonly onStopShowMeRecording?: () => BotWorkspaceActionResult;
   readonly onSavePlaybook?: (input: BotPlaybookDraftInput) => BotWorkspaceActionResult;
   readonly onRunPlaybook?: (playbook: BotPlaybook) => void;
+  readonly onSetMemoryEnabled?: (enabled: boolean) => BotWorkspaceActionResult;
   readonly onReplayPlaybook?: (
     playbook: BotPlaybook,
     steps: ReadonlyArray<PreviewAutomationWorkflowStep>,
@@ -375,6 +376,8 @@ export function BotWorkspaceRightPanel(props: BotWorkspaceRightPanelProps) {
                   onRestoreIdentity={props.onRestoreIdentity}
                   onSaveFile={props.onSaveMemoryFile}
                   onSyncIdentity={props.onSyncIdentityFromDisk}
+                  memoryEnabled={props.bot.memoryEnabled}
+                  onSetMemoryEnabled={props.onSetMemoryEnabled}
                 />
               ) : null}
               {activeTab === "browser" ? (

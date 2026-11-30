@@ -92,7 +92,6 @@
   "8d96448acfe571b5": "No file selected",
   "3e4d294e52576a3d": "Memory file editor",
   "12e2fd3b082f0730": "research-notes",
-  "92c58b5c7f289b45": "Memory files",
   "e09a36ef3ffd9115": "Unsaved",
   "9e20558b587ef9a8": "Using {source}: {model}",
   "f3451a89b47d7dc4": "{source} is {model}",
@@ -242,7 +241,6 @@
   "d8918e1ce43cb9d7": "Version {hash}",
   "d46feef64e0e4340": "Not saved yet",
   "b990f553778000c2": "Note name",
-  "a9e4faa752fb4056": "IDENTITY.md was changed outside R3 Code",
   "a26ba5fd426195ea": "Use the file as this bot's role, or restore the role it had.",
   "520f0ed8089e7474": "Use file",
   "4fc630d6b2bf647f": "Restore",
@@ -250,7 +248,6 @@
   "05bb8f3639291b05": "What this bot remembers between threads shows up here.",
   "1f18f6b0f1974df3": "Markdown in this bot's memory folder.",
   "eb1aff4426e5f84b": "Choose a file above, or add a note below.",
-  "e807fee27e5cd426": "New note",
   "aa885651eadc5c09": "Saved as topics/name.md.",
   "d0cab0c35d364fee": "What this playbook does",
   "54d50e01bd72087b": "Playbook steps",
@@ -351,5 +348,11 @@
   "6b526b022c2e5201": "Atividade",
   "1357289dc1f80a07": "Rotinas",
   "3eb63213a4f283bd": "Acesso",
-  "b74e4f34a4726ca7": "Esperando por você"
+  "b74e4f34a4726ca7": "Esperando por você",
+  "ab0005ecc140c679": "Permitir que este bot use memória",
+  "57145dec46b5a256": "Lê as notas no início de cada turno e as mantém atualizadas.",
+  "965cbae95c1a89eb": "Começa cada turno sem as notas e não as altera. O papel e os playbooks continuam valendo.",
+  "95f5f2fd0104eb93": "IDENTITY.md foi alterado fora deste app",
+  "2f4ef70d15027bb0": "Notas",
+  "bffbc96bd86eaf0e": "Adicionar uma nota"
 }

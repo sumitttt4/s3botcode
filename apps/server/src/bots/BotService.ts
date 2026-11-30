@@ -530,6 +530,9 @@ const make = Effect.gen(function* () {
         updatedAt: at,
         archivedAt,
         canCreateBots: input.canCreateBots ?? existing.canCreateBots ?? false,
+        ...(input.memoryEnabled === undefined && existing.memoryEnabled === undefined
+          ? {}
+          : { memoryEnabled: input.memoryEnabled ?? existing.memoryEnabled }),
       };
       const updated = yield* store
         .updateBot(bot, syncIdentity(bot))

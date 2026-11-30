@@ -1,3 +1,4 @@
+import { ProviderStatusTiles } from "./ProviderStatusTiles";
 import { SettingsGroup } from "./SettingsGroup";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import {
@@ -1025,6 +1026,7 @@ export function EnvironmentProviderSettings({
 
   return (
     <>
+      <ProviderStatusTiles providers={serverProviders} />
       <SettingsSection
         {...searchableSetting("providers")}
         variant="plain"

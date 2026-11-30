@@ -13061,5 +13061,16 @@
   "da7597df55903d52": "{appName} doesn''t update itself yet. Download new versions from its releases page.",
   "da8e0e3e6854b03a": "An unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or maintained by T3 Tools, Inc.",
   "d89f0b6f12fb00f2": "{appName} home",
-  "a78d6efbfd9cdf2c": "backdrop shader paper dither dots grain texture wallpaper"
+  "a78d6efbfd9cdf2c": "backdrop shader paper dither dots grain texture wallpaper",
+  "fc18c35aa223a80d": "Deny",
+  "13eb060b00cd2219": "Allow",
+  "17e5df302c7f6afe": "Needs your OK before it runs",
+  "a553be36e93303cd": "Ready",
+  "874d3705b30da727": "Not signed in",
+  "65df34f35e6682ac": "Not working",
+  "f189d96e3534f165": "Allowed here",
+  "68fed9eb654435df": "API key only",
+  "0eb03cd4d9d39817": "Sign-in not allowed here",
+  "1f1502feaa0bf110": "Terms not confirmed",
+  "23439109bdfaee3f": "Provider status"
 }

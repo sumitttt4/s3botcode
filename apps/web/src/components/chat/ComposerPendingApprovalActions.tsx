@@ -31,12 +31,12 @@ const DEFAULT_APPROVAL_OPTIONS = [
   },
   {
     decision: "decline",
-    label: msg("Decline", { $context: "verb, response to an approval request" }),
+    label: msg("Deny", { $context: "verb, response to an approval request" }),
   },
   { decision: "acceptForSession", label: msg("Always allow this session") },
   {
     decision: "accept",
-    label: msg("Approve", { $context: "verb, response to an approval request" }),
+    label: msg("Allow", { $context: "verb, response to an approval request" }),
   },
 ] satisfies ReadonlyArray<ProviderApprovalOption>;
 

@@ -181,6 +181,17 @@ it.effect("syncs identity, detects drift, parses playbooks and bounds prompt mem
       );
       assert.notInclude(context, "TAIL");
 
+      // Memory off: the role and playbooks stay; notes and topics are left out.
+      const withoutMemory = yield* memory.buildBotPromptContext({
+        ...subject,
+        memoryEnabled: false,
+      });
+      assert.include(withoutMemory, rolePrompt);
+      assert.include(withoutMemory, "playbooks/weekly-review.md");
+      assert.include(withoutMemory, "The user turned memory off for this bot.");
+      assert.notInclude(withoutMemory, "xxxxxxxxxx");
+      assert.notInclude(withoutMemory, "topics/project.md");
+
       yield* memory.writeFile(subject, {
         relativePath: "IDENTITY.md",
         content: "manually changed",

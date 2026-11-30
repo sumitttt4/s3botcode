@@ -58,10 +58,3 @@ branch `ccr-3df6d420-sff8be`.
 - In the development build, the sidebar banner and send button are blue (T3's development marker);
   the installed app does not show them.
 - The loading splash is still white with a blue logo.
-
-## Design items from the brief not done
-
-- Memory tab as one "Let this bot use memory" toggle with a notes list (it is still the memory-file
-  editor).
-- Settings → Providers as tiles with a green Connected state (it is still T3's provider list).
-- Approval card with plain Allow / Deny (it is still T3's inline Approve / Decline).

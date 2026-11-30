@@ -444,6 +444,13 @@ export const layer = McpToolAccess.toLayer(BotsToolkit, {
         );
       }
       const bot = yield* requireBot(input.botId);
+      if (
+        bot.memoryEnabled === false &&
+        !input.relativePath.startsWith("playbooks/") &&
+        input.relativePath !== "IDENTITY.md"
+      ) {
+        return yield* invalid("The user turned memory off for this bot.");
+      }
       const memory = yield* BotMemoryService.BotMemoryService;
       const file = yield* memory
         .readFile(bot, input.relativePath)
@@ -458,6 +465,9 @@ export const layer = McpToolAccess.toLayer(BotsToolkit, {
         return yield* invalid("Write MEMORY.md or topics/<slug>.md.");
       }
       const bot = yield* requireActingAs(input.botId, "write memory");
+      if (bot.memoryEnabled === false) {
+        return yield* invalid("The user turned memory off for this bot.");
+      }
       const memory = yield* BotMemoryService.BotMemoryService;
       const file = yield* memory
         .writeFile(bot, {

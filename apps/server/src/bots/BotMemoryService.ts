@@ -64,7 +64,8 @@ export class BotMemoryIoError extends Schema.TaggedError<
 
 type BotMemoryError = BotMemoryPathError | BotMemoryConflictError | BotMemoryIoError;
 
-type MemoryBot = Pick<BotRecord, "id" | "memoryRoot" | "identityHash" | "rolePrompt">;
+type MemoryBot = Pick<BotRecord, "id" | "memoryRoot" | "identityHash" | "rolePrompt"> &
+  Partial<Pick<BotRecord, "memoryEnabled">>;
 
 export class BotMemoryService extends Context.Service<
   BotMemoryService,
@@ -479,15 +480,26 @@ const make = Effect.gen(function* () {
         "Use `bot_memory_read` and `bot_playbook_list` or read directly from the paths above.",
         "Never search `~` or `$HOME` for bot memory or playbooks. If a file is missing, report it.",
         "",
-        "## Always-loaded memory",
-        memory === null ? "(none)" : truncateUtf8(memory.content, BOT_MEMORY_CONTEXT_MEMORY_BYTES),
-        "",
-        "## Memory upkeep",
-        "`MEMORY.md` is auto-loaded every turn; `topics/recent-activity.md` tracks recent managed runs.",
-        "When you learn durable user preferences, repo quirks, or key decisions, persist them with `bot_memory_write`.",
-        "",
-        "## Available memory files",
-        topics.length === 0 ? "Topics: none" : `Topics: ${topics.join(", ")}`,
+        ...(bot.memoryEnabled === false
+          ? [
+              "## Memory",
+              "The user turned memory off for this bot. Do not read or write MEMORY.md or topics.",
+              "",
+              "## Available playbooks",
+            ]
+          : [
+              "## Always-loaded memory",
+              memory === null
+                ? "(none)"
+                : truncateUtf8(memory.content, BOT_MEMORY_CONTEXT_MEMORY_BYTES),
+              "",
+              "## Memory upkeep",
+              "`MEMORY.md` is auto-loaded every turn; `topics/recent-activity.md` tracks recent managed runs.",
+              "When you learn durable user preferences, repo quirks, or key decisions, persist them with `bot_memory_write`.",
+              "",
+              "## Available memory files",
+              topics.length === 0 ? "Topics: none" : `Topics: ${topics.join(", ")}`,
+            ]),
         playbooks.length === 0 ? "Playbooks: none" : `Playbooks: ${playbooks.join(", ")}`,
       ];
       return sections.join("\n");
