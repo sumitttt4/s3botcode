@@ -3,7 +3,7 @@
   "name": "s3botcode",
   "compatibility_date": "2026-11-30",
   "assets": {
-    "directory": "./apps/site/public",
+    "directory": "./apps/site/out",
     "not_found_handling": "404-page",
   },
 }

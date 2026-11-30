@@ -93,10 +93,10 @@ provider's terms.
 
 Two Cloudflare Workers, both static, deployed from this repository:
 
-| Worker          | Address                                  | Serves                                                         |
-| --------------- | ---------------------------------------- | -------------------------------------------------------------- |
-| `s3botcode`     | https://s3botcode.sumit4.workers.dev     | The landing page ([`apps/site`](apps/site/public))             |
-| `s3botcode-app` | https://s3botcode-app.sumit4.workers.dev | The web interface, which pairs with S3botcode on your computer |
+| Worker          | Address                                  | Serves                                                               |
+| --------------- | ---------------------------------------- | -------------------------------------------------------------------- |
+| `s3botcode`     | https://s3botcode.sumit4.workers.dev     | The landing page, a Next.js static export ([`apps/site`](apps/site)) |
+| `s3botcode-app` | https://s3botcode-app.sumit4.workers.dev | The web interface, which pairs with S3botcode on your computer       |
 
 In the Cloudflare Workers build settings for this repository, use **Build command** `pnpm run build`
 and **Deploy command** `pnpm run deploy:cloudflare`, which deploys both. The app itself always runs
