@@ -156,10 +156,10 @@ describe("desktop update UI helpers", () => {
     "falls back to upstream for an invalid configured repository: %s",
     (repository) => {
       expect(getDesktopUpdateReleaseHistoryUrl(repository)).toBe(
-        "https://github.com/sumitttt4/codebot/releases",
+        "https://github.com/sumitttt4/s3botcode/releases",
       );
       expect(getDesktopUpdateReleaseUrl("1.2.3", repository)).toBe(
-        "https://github.com/sumitttt4/codebot/releases/tag/v1.2.3",
+        "https://github.com/sumitttt4/s3botcode/releases/tag/v1.2.3",
       );
     },
   );

@@ -191,7 +191,9 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   if (IS_R3_CODE) {
     return (
       <span className="inline-flex min-w-0 items-center gap-1.5 text-sm font-medium tracking-tight">
-        <ProductCoin className="size-4 shrink-0" />
+        <ProductCoin
+          className={cn("size-4 shrink-0", onBackdrop ? "text-white" : "text-foreground")}
+        />
         <span
           className={cn(
             "truncate [text-box:trim-both_cap_alphabetic] supports-[text-box:trim-both_cap_alphabetic]:py-1",

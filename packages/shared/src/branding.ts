@@ -28,9 +28,9 @@ export const PRODUCT_DESKTOP_BACKEND_PORT = 3775;
 /** Shown as the maintainer of Linux packages and the publisher of Windows installers. */
 export const PRODUCT_PUBLISHER = "S3botcode contributors";
 /** Project homepage. */
-export const PRODUCT_HOMEPAGE = "https://github.com/sumitttt4/codebot";
+export const PRODUCT_HOMEPAGE = "https://github.com/sumitttt4/s3botcode";
 /** Where users fetch new builds by hand. There is no auto-update feed. */
-export const PRODUCT_RELEASES_URL = "https://github.com/sumitttt4/codebot/releases";
+export const PRODUCT_RELEASES_URL = "https://github.com/sumitttt4/s3botcode/releases";
 /** This app never updates itself. Do not point a feed at T3's or R3's releases. */
 export const PRODUCT_AUTO_UPDATE_ENABLED = false;
 

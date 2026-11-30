@@ -1,4 +1,4 @@
-> **S3botcode.** This checkout is S3botcode, an unofficial fork of T3 Code (by way of R3 Code, which added Bots), not T3 Code itself. Work on branch `main` of `sumitttt4/codebot`; never open pull requests or issues on `pingdotgg/t3code` or `rohit3a/t3code`. The app's name and identity live in `packages/shared/src/branding.ts`; what was changed and why is in `docs/product/`. The T3 notes below describe the upstream codebase and still apply to the code.
+> **S3botcode.** This checkout is S3botcode, an unofficial fork of T3 Code (by way of R3 Code, which added Bots), not T3 Code itself. Work on branch `main` of `sumitttt4/s3botcode`; never open pull requests or issues on `pingdotgg/t3code` or `rohit3a/t3code`. The app's name and identity live in `packages/shared/src/branding.ts`; what was changed and why is in `docs/product/`. The T3 notes below describe the upstream codebase and still apply to the code.
 
 # T3 Code
 

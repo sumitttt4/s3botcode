@@ -1,18 +1,22 @@
 import type { SVGProps } from "react";
 
 /**
- * The placeholder app mark: a monogram coin in the accent colour. Original artwork, drawn to match
- * assets/product/icon.png (scripts/product/make-placeholder-icons.py). Decorative: the product
- * name always sits next to it.
+ * The app mark: the S3botcode pixel bot in the current text colour, the same grid as the app icon
+ * (scripts/product/make-placeholder-icons.py) and the splash. Decorative: the product name always
+ * sits next to it.
  */
 export function ProductCoin(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false" {...props}>
-      <circle cx="16" cy="16" r="15" fill="var(--color-blue-500)" />
+    <svg
+      viewBox="0 0 9 9"
+      aria-hidden="true"
+      focusable="false"
+      shapeRendering="crispEdges"
+      {...props}
+    >
       <path
-        fill="var(--color-white)"
-        fillRule="evenodd"
-        d="M11.5 8.3h7a4.8 4.8 0 0 1 0 9.6h-3.2v4.6a1.9 1.9 0 0 1-3.8 0V10.2a1.9 1.9 0 0 1 0-1.9Zm3.8 3.6v2.4h3.2a1.2 1.2 0 0 0 0-2.4Z"
+        fill="currentColor"
+        d="M4 0h1v1h-1zM4 1h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1z"
       />
     </svg>
   );
