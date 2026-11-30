@@ -149,7 +149,7 @@ function Read-Install([string]$guid) {
     if ($main) {
       $exe = $main.FullName
       $sha256 = (Get-FileHash -LiteralPath $main.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-      $productName = $main.VersionInfo.S3botcode
+      $productName = $main.VersionInfo.ProductName
     }
     foreach ($link in Get-ChildItem -LiteralPath $programs -Filter '*.lnk' -File -Recurse -ErrorAction SilentlyContinue) {
       $target = $shell.CreateShortcut($link.FullName).TargetPath
@@ -331,7 +331,7 @@ export const windowsInstallerSmokeTest = Effect.fn("r3Release.windowsInstallerSm
         "executable is the app",
         path.basename(r3.exe) === `${R3_WINDOWS_PRODUCT_NAME}.exe` &&
           r3.productName === R3_WINDOWS_PRODUCT_NAME,
-        `${r3.exe} (S3botcode ${r3.productName ?? "none"})`,
+        `${r3.exe} (product name ${r3.productName ?? "none"})`,
       );
       yield* check(
         "uninstall entry is the app's own",
