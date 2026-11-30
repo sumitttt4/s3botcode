@@ -1,18 +1,20 @@
 # Windows x64: typecheck, bots tests, then build the unsigned NSIS installer and smoke-test it
 # (silent install, launch with a throwaway profile, port and data-folder checks, ConPTY through
-# node-pty, quit, uninstall). Uploads the installer and the smoke report.
+# node-pty, quit, uninstall). Uploads the installer and the smoke report. Pushing a tag such as
+# v0.1.13 also publishes the installer as a GitHub release, but only after the smoke test passes.
 name: Windows build
 
 on:
   push:
     branches: ["**"]
+    tags: ["v*"]
     paths-ignore: ["**/*.md", "docs/**"]
   workflow_dispatch:
     inputs:
       version:
         description: "App version to stamp on the installer"
         type: string
-        default: "0.1.0"
+        default: "0.1.13"
 
 permissions:
   contents: read
@@ -27,8 +29,9 @@ jobs:
     name: Build and smoke-test (Windows x64)
     runs-on: windows-latest
     timeout-minutes: 120
+    permissions:
+      contents: write
     env:
-      APP_VERSION: ${{ inputs.version || '0.1.0' }}
       # Analytics never leave this app, and CI runs must not count as installs either way.
       T3CODE_TELEMETRY_ENABLED: "false"
     steps:
@@ -78,6 +81,14 @@ jobs:
       - name: Ensure Electron runtime
         run: pnpm --filter "@t3tools/desktop" run ensure:electron
 
+      - name: Pick the version (from a v* tag, the manual input, or the default)
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } elseif ($env:INPUT_VERSION) { $env:INPUT_VERSION } else { '0.1.13' }
+          "APP_VERSION=$version" >> $env:GITHUB_ENV
+
       - name: Build installer and smoke-test it
         shell: pwsh
         run: node scripts/product/windows-build-and-smoke.ts --version $env:APP_VERSION --output-dir "$env:RUNNER_TEMP\release-win" --scratch-dir "$env:RUNNER_TEMP"
@@ -89,6 +100,16 @@ jobs:
           name: S3botcode-windows-x64
           path: ${{ runner.temp }}/release-win/*.exe
           if-no-files-found: warn
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create $env:GITHUB_REF_NAME (Get-ChildItem "$env:RUNNER_TEMP\release-win\*.exe").FullName
+          --title "S3botcode $env:GITHUB_REF_NAME" --prerelease
+          --notes "Windows 10 and 11, x64. The installer is not code-signed yet: when SmartScreen warns, choose More info, then Run anyway. No auto-update; install new versions by hand."
 
       - name: Upload smoke report
         if: always()

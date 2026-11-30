@@ -3,27 +3,20 @@ import {
   PRODUCT_HOSTED_APP_URL,
   PRODUCT_RELEASES_URL,
 } from "@t3tools/shared/branding";
+import type { ReactNode } from "react";
 
 import { AntigravityLogo, ClaudeLogo, OpenAILogo, OpenCodeLogo } from "./Logos";
+import { MotionRoot, Reveal, Sequence, Step, Switch } from "./Motion";
 import { BotFace, PixelIcon } from "./Pixels";
-import { Texture } from "./Texture";
+import { Texture, type TextureKind } from "./Texture";
 
-function Bot({ name, size = "md" }: { name: string; size?: "sm" | "md" | "lg" }) {
+function Bot({ name, size = "md" }: { name: string; size?: "sm" | "md" }) {
   return (
     <span className={`bot-chip ${size}`}>
       <BotFace name={name} className="bot-chip-face" />
     </span>
   );
 }
-
-const CREW = [
-  ["Hatch", "makes bots"],
-  ["Atlas", "researches"],
-  ["Echo", "reviews code"],
-  ["Pip", "writes tests"],
-  ["Nova", "ships releases"],
-  ["Rook", "watches CI"],
-] as const;
 
 const PROVIDERS = [
   { name: "Claude Code", logo: <ClaudeLogo className="logo" /> },
@@ -32,54 +25,93 @@ const PROVIDERS = [
   { name: "OpenCode", logo: <OpenCodeLogo className="logo" /> },
 ];
 
-const STEPS = [
-  {
-    title: "Install it",
-    body: "Run the Windows installer. It sets up for your user only and asks for no account.",
-    extra: (
-      <a className="mini-btn" href={PRODUCT_RELEASES_URL}>
-        <PixelIcon name="download" className="mini-icon" /> Download
-      </a>
-    ),
-  },
-  {
-    title: "Sign in to your AI tool",
-    body: "Use the coding tool you already have. S3botcode starts it the normal way and never sees your login.",
-    extra: (
-      <div className="mini-row">
-        <span className="mini-pill">
-          <ClaudeLogo className="logo-sm" /> ready
-        </span>
-        <span className="mini-pill">
-          <OpenAILogo className="logo-sm" /> ready
-        </span>
-      </div>
-    ),
-  },
-  {
-    title: "Describe a bot",
-    body: "Tell Hatch what you need in plain words. You approve the draft before it is saved.",
-    extra: (
-      <div className="mini-row">
-        {(["Hatch", "Atlas", "Echo", "Pip", "Nova", "Rook"] as const).map((name) => (
-          <Bot
-            key={name}
-            name={name}
+const CREW = [
+  ["Hatch", "Makes new bots from a description"],
+  ["Atlas", "Reads the docs and sums them up"],
+  ["Echo", "Reviews every new pull request"],
+  ["Pip", "Writes and fixes tests"],
+  ["Nova", "Drafts release notes"],
+  ["Rook", "Watches CI on main"],
+] as const;
 
-            size="sm"
-          />
-        ))}
+function Window({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="window">
+      <div className="window-bar">
+        <span className="window-brand">
+          <PixelIcon name="mark" className="window-mark" /> S3botcode
+        </span>
+        <span>{label}</span>
       </div>
-    ),
-  },
-  {
-    title: "Hand it real work",
-    body: "Give it the task you keep putting off. New threads ask before they act.",
-    extra: <div className="mini-bubble">Review the open pull requests every morning</div>,
-  },
-];
+      {children}
+    </div>
+  );
+}
+
+function Chapter({
+  number,
+  name,
+  title,
+  sub,
+  body,
+  texture,
+  label,
+  children,
+}: {
+  number: string;
+  name: string;
+  title: string;
+  sub: string;
+  body: string;
+  texture: TextureKind;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="chapter gutter">
+      <div className="wrap">
+        <Reveal className="chapter-head">
+          <p className="chapter-name">
+            <span>{number}</span> {name}
+          </p>
+          <div>
+            <h3>
+              {title}
+              <span className="sub">{sub}</span>
+            </h3>
+            <p className="chapter-body">{body}</p>
+          </div>
+        </Reveal>
+        <Reveal className="panel" delay={0.1}>
+          <Texture kind={texture} className="panel-texture" />
+          <Window label={label}>{children}</Window>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+const STEPS = [
+  [
+    "Install it",
+    "Run the Windows installer. It sets up for your user only and asks for no account.",
+  ],
+  [
+    "Sign in to your AI tool",
+    "Use the coding tool you already have. S3botcode starts it the normal way and never sees your login.",
+  ],
+  [
+    "Describe a bot",
+    "Tell Hatch what you need in plain words. You approve the draft before it is saved.",
+  ],
+  ["Hand it real work", "Give it the task you keep putting off. New threads ask before they act."],
+] as const;
 
 const QUESTIONS = [
+  [
+    "Do I need T3 Code installed?",
+    "No. S3botcode is a complete app of its own. Install it and sign in to at least one AI coding tool, such as Claude Code or Codex.",
+  ],
   [
     "Is S3botcode free?",
     "Yes. It is free and open source under the MIT licence, and runs on your own computer. You pay only for the AI tools you choose to use, under their own plans.",
@@ -93,8 +125,8 @@ const QUESTIONS = [
     "Your chats, bots and settings stay in a folder on your computer. What you send in a thread goes to the AI provider that thread uses. S3botcode sends no usage data or crash reports.",
   ],
   [
-    "Can a bot do things without asking?",
-    "New threads ask before they act, and each request shows as a card with Allow and Deny. Routines run only on providers whose terms allow unattended use.",
+    "What is the web app for?",
+    "It is the same interface in a browser, for reaching S3botcode on your computer from another device. It does nothing on its own.",
   ],
   [
     "Why does Windows warn me when I install it?",
@@ -108,7 +140,7 @@ const QUESTIONS = [
 
 export default function Home() {
   return (
-    <>
+    <MotionRoot>
       <nav className="nav gutter">
         <div className="wrap nav-row">
           <a className="brand" href="#top">
@@ -125,23 +157,20 @@ export default function Home() {
             <a className="optional" href="#questions">
               Questions
             </a>
-            <a className="pill-btn" href={PRODUCT_RELEASES_URL}>
-              Download
-            </a>
           </div>
+          <a className="pill-btn" href={PRODUCT_RELEASES_URL}>
+            Download
+          </a>
         </div>
       </nav>
 
       <header className="hero gutter" id="top">
-        <Texture kind="dither" className="hero-texture" />
-        <div className="wrap hero-grid">
-          <div>
-            <h1>Bots and coding agents, side by side.</h1>
-            <p className="lede">
-              S3botcode is a desktop app where named bots and your coding agents share one quiet
-              workspace. Bring the AI tools you already use. Your chats and bots stay on your
-              computer.
-            </p>
+        <div className="wrap">
+          <Reveal>
+            <h1>
+              S3botcode
+              <span className="sub">Bots and coding agents, side by side.</span>
+            </h1>
             <div className="cta">
               <a className="btn primary" href={PRODUCT_RELEASES_URL}>
                 <PixelIcon name="download" className="btn-icon" /> Download for Windows
@@ -150,184 +179,235 @@ export default function Home() {
                 Open the web app
               </a>
             </div>
-            <p className="fine">
-              Windows 10 and 11, x64. Free and open source. The web app pairs with S3botcode running
-              on your computer.
-            </p>
+          </Reveal>
+          <div className="hero-grid">
+            <Reveal className="hero-panel" delay={0.1}>
+              <Texture kind="grain" className="panel-texture" />
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcSet="/images/screenshot-dark.webp"
+                />
+                <img
+                  className="shot"
+                  src="/images/screenshot-light.webp"
+                  width={1600}
+                  height={1000}
+                  alt="S3botcode: a bot's page, with the list of bots and coding threads on the left"
+                />
+              </picture>
+            </Reveal>
+            <Reveal className="hero-aside" delay={0.2}>
+              <p className="aside-title">
+                A quiet desktop workspace.
+                <span className="sub">
+                  Named bots and your coding agents share it. Your chats and bots stay on your
+                  computer.
+                </span>
+              </p>
+              <p className="aside-label">Features</p>
+              <ul className="aside-list">
+                <li>Bots with memory</li>
+                <li>Routines and webhooks</li>
+                <li>Recorded playbooks</li>
+                <li>Handoffs between bots</li>
+                <li>Asks before it acts</li>
+              </ul>
+            </Reveal>
           </div>
-          <div className="crew" aria-label="A few bots">
-            {CREW.map(([name, role]) => (
-              <div className="crew-card" key={name}>
-                <BotFace name={name} className="crew-face" />
-                <b>{name}</b>
-                <span>{role}</span>
-              </div>
+          <Reveal className="works-with" delay={0.25}>
+            <span>Works with</span>
+            {PROVIDERS.map((provider) => (
+              <span className="works-item" key={provider.name}>
+                {provider.logo}
+                {provider.name}
+              </span>
             ))}
-          </div>
+          </Reveal>
         </div>
       </header>
 
-      <section className="gutter">
-        <div className="wrap stage">
-          <Texture kind="dots" className="stage-texture" />
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcSet="/images/screenshot-dark.webp" />
-            <img
-              className="shot"
-              src="/images/screenshot-light.webp"
-              width={1600}
-              height={1000}
-              alt="S3botcode: a bot's page, with the list of bots and coding threads on the left"
-            />
-          </picture>
-        </div>
-        <div className="wrap works-with">
-          <span>works with</span>
-          {PROVIDERS.map((provider) => (
-            <span className="works-item" key={provider.name}>
-              {provider.logo}
-              {provider.name}
-            </span>
-          ))}
-        </div>
-      </section>
-
-      <section className="band gutter" id="features">
+      <section className="band gutter rule" id="features">
         <div className="wrap">
-          <div className="section-head">
-            <h2>A crew that works the way you do.</h2>
-            <p>
-              Start with one bot. Add more as the work grows. Each one keeps its own chat, job and
-              memory.
-            </p>
-          </div>
-          <div className="bento">
-            <article className="card">
-              <h3>Hatch designs your bots</h3>
-              <p>Describe the helper you want. Hatch drafts it and waits for your yes.</p>
-              <div className="mock">
-                <div className="bubble me">I need a bot that keeps our changelog tidy</div>
-                <div className="draft">
-                  <Bot name="Quill" />
-                  <div>
-                    <b>Quill</b>
-                    <span>Writes changelog entries from merged PRs</span>
-                  </div>
-                  <span className="approve">Approve</span>
-                </div>
-              </div>
-            </article>
-            <article className="card">
-              <h3>Routines run on their own</h3>
-              <p>On an interval, at a set time, once, or when a webhook arrives.</p>
-              <div className="mock">
-                {[
-                  ["Rook", "Check CI on main", "every hour"],
-                  ["Echo", "Review new PRs", "weekdays at 9:00"],
-                  ["Nova", "Draft release notes", "Fridays at 16:00"],
-                ].map(([name, job, when]) => (
-                  <div className="row" key={name}>
-                    <Bot name={name!} size="sm" />
-                    <div>
-                      <b>{job}</b>
-                      <span>{when}</span>
-                    </div>
-                    <span className="toggle on" />
-                  </div>
-                ))}
-              </div>
-            </article>
-            <article className="card">
-              <h3>Every bot remembers</h3>
-              <p>Notes on how you like things done. Read them, edit them, or switch memory off.</p>
-              <div className="mock">
-                <div className="note-head">
-                  <Bot name="Atlas" size="sm" /> <b>Atlas</b> <span>3 notes</span>
-                </div>
-                <div className="note highlight">Use pnpm, never npm.</div>
-                <div className="note">Tests live next to the file they test.</div>
-                <div className="note">Ask before touching the database.</div>
-              </div>
-            </article>
-            <article className="card">
-              <h3>Bots hand work to each other</h3>
-              <p>Mention another bot with @. Its work opens as a thread nested under yours.</p>
-              <div className="mock">
-                <div className="thread">
-                  <Bot name="Echo" size="sm" />
-                  <div>
-                    <b>Echo</b> found a flaky test. <span className="mention">@Pip</span> can you
-                    fix it?
-                  </div>
-                </div>
-                <div className="thread nested">
-                  <Bot name="Pip" size="sm" />
-                  <div>
-                    <b>Pip</b> fixed it, 42 tests pass.
-                  </div>
-                </div>
-                <div className="ask">
-                  <span>Pip wants to push to fix/flaky-test</span>
-                  <span className="ask-actions">
-                    <span className="deny">Deny</span>
-                    <span className="allow">Allow</span>
-                  </span>
-                </div>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section className="band gutter" id="start">
-        <div className="wrap">
-          <h2>Up and running.</h2>
-          <div className="steps">
-            {STEPS.map((step, index) => (
-              <article className="step" key={step.title}>
-                <span className="step-number">{index + 1}</span>
-                <h3>{step.title}</h3>
-                <p>{step.body}</p>
-                <div className="step-extra">{step.extra}</div>
-              </article>
+          <Reveal className="section-head">
+            <h2>
+              A crew that works the way you do.
+              <span className="sub">Start with one bot. Add more as the work grows.</span>
+            </h2>
+          </Reveal>
+          <Sequence className="crew">
+            {CREW.map(([name, role]) => (
+              <Step className="crew-cell" key={name}>
+                <BotFace name={name} className="crew-face" />
+                <b>{name}</b>
+                <span>{role}</span>
+              </Step>
             ))}
-          </div>
+          </Sequence>
+          <p className="footnote">Every bot gets a face drawn from its name. These are examples.</p>
         </div>
       </section>
 
-      <section className="band gutter" id="questions">
+      <Chapter
+        number="01"
+        name="Describe"
+        title="Hatch designs your bots"
+        sub="describe it, then approve it"
+        body="Tell Hatch, the built-in bot designer, what you need. It drafts the bot's name, role, model and instructions, and nothing is saved until you say yes."
+        texture="paper"
+        label="New bot"
+      >
+        <Sequence className="mock">
+          <Step className="bubble me">I need a bot that keeps our changelog tidy</Step>
+          <Step className="bubble them">
+            <Bot name="Hatch" size="sm" /> Here is a draft. Approve it to save.
+          </Step>
+          <Step className="draft">
+            <Bot name="Quill" />
+            <div>
+              <b>Quill</b>
+              <span>Writes changelog entries from merged pull requests</span>
+            </div>
+            <span className="approve">Approve</span>
+          </Step>
+        </Sequence>
+      </Chapter>
+
+      <Chapter
+        number="02"
+        name="Routines"
+        title="Routines run on their own"
+        sub="on a schedule, or when something happens"
+        body="Run a bot on an interval, at a set time, once, or when a webhook arrives. Routines run only on providers whose terms allow unattended use."
+        texture="dither"
+        label="Routines"
+      >
+        <Sequence className="mock">
+          {[
+            ["Rook", "Check CI on main", "Every hour"],
+            ["Echo", "Review new pull requests", "Weekdays at 9:00"],
+            ["Nova", "Draft release notes", "Fridays at 16:00"],
+          ].map(([name, job, when]) => (
+            <Step className="row" key={name}>
+              <Bot name={name!} size="sm" />
+              <div>
+                <b>{job}</b>
+                <span>{when}</span>
+              </div>
+              <Switch />
+            </Step>
+          ))}
+        </Sequence>
+      </Chapter>
+
+      <Chapter
+        number="03"
+        name="Memory"
+        title="Every bot remembers"
+        sub="and you can read every note"
+        body="Bots keep notes on how you like things done. Read them, edit them, or switch memory off for a bot."
+        texture="grain"
+        label="Atlas · Memory"
+      >
+        <Sequence className="mock">
+          <Step className="note-head">
+            <Bot name="Atlas" size="sm" /> <b>Atlas</b> <span>3 notes</span>
+          </Step>
+          <Step className="note">Use pnpm, never npm.</Step>
+          <Step className="note">Tests live next to the file they test.</Step>
+          <Step className="note">Ask before touching the database.</Step>
+        </Sequence>
+      </Chapter>
+
+      <Chapter
+        number="04"
+        name="Handoffs"
+        title="Bots hand work to each other"
+        sub="and ask before they act"
+        body="Mention another bot with @. Its work opens as a thread nested under yours, and anything risky waits for your Allow."
+        texture="dots"
+        label="Thread"
+      >
+        <Sequence className="mock">
+          <Step className="thread">
+            <Bot name="Echo" size="sm" />
+            <div>
+              <b>Echo</b> found a flaky test. <span className="mention">@Pip</span> can you fix it?
+            </div>
+          </Step>
+          <Step className="thread nested">
+            <Bot name="Pip" size="sm" />
+            <div>
+              <b>Pip</b> fixed it. 42 tests pass.
+            </div>
+          </Step>
+          <Step className="ask">
+            <span>Pip wants to push to fix/flaky-test</span>
+            <span className="ask-actions">
+              <span className="deny">Deny</span>
+              <span className="allow">Allow</span>
+            </span>
+          </Step>
+        </Sequence>
+      </Chapter>
+
+      <section className="band gutter rule" id="start">
+        <div className="wrap">
+          <Reveal className="section-head">
+            <h2>
+              Up and running.
+              <span className="sub">Four steps, a few minutes.</span>
+            </h2>
+          </Reveal>
+          <Sequence className="steps">
+            {STEPS.map(([title, body], index) => (
+              <Step className="step" key={title}>
+                <span className="step-number">0{index + 1}</span>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </Step>
+            ))}
+          </Sequence>
+        </div>
+      </section>
+
+      <section className="band gutter rule" id="questions">
         <div className="wrap faq">
-          <div>
-            <h2>Questions</h2>
-            <p className="muted">
-              Something else? <a href={`${PRODUCT_HOMEPAGE}/issues`}>Open an issue on GitHub</a>.
-            </p>
-          </div>
-          <div className="faq-list">
+          <Reveal>
+            <h2>
+              Questions
+              <span className="sub">
+                Something else? <a href={`${PRODUCT_HOMEPAGE}/issues`}>Open an issue</a>.
+              </span>
+            </h2>
+          </Reveal>
+          <Reveal className="faq-list" delay={0.1}>
             {QUESTIONS.map(([question, answer]) => (
               <details key={question}>
                 <summary>{question}</summary>
                 <p>{answer}</p>
               </details>
             ))}
-          </div>
+          </Reveal>
         </div>
       </section>
 
       <section className="final">
         <Texture kind="paper" className="final-texture" />
-        <div className="final-inner gutter">
-          <h2 className="final-title">Give your agents a crew.</h2>
-          <p>Free, open source and in beta.</p>
-          <div className="cta centred">
+        <Reveal className="final-inner gutter">
+          <h2 className="final-title">
+            Give your agents a crew.
+            <span className="sub">Free, open source and in beta.</span>
+          </h2>
+          <div className="cta">
             <a className="btn primary" href={PRODUCT_RELEASES_URL}>
               <PixelIcon name="download" className="btn-icon" /> Download for Windows
             </a>
-            <a className="btn ghost" href={PRODUCT_HOSTED_APP_URL}>
-              Open the web app
+            <a className="btn ghost" href={PRODUCT_HOMEPAGE}>
+              View the source
             </a>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       <footer className="footer gutter">
@@ -336,7 +416,7 @@ export default function Home() {
             <a className="brand" href="#top">
               <PixelIcon name="mark" className="brand-mark" /> S3botcode
             </a>
-            <p className="muted">A crew of bots that works beside your coding agents.</p>
+            <p className="muted">Bots and coding agents, side by side.</p>
           </div>
           <div>
             <h4>Product</h4>
@@ -364,6 +444,6 @@ export default function Home() {
           numbers on this page are examples.
         </p>
       </footer>
-    </>
+    </MotionRoot>
   );
 }
