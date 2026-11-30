@@ -64,27 +64,3 @@ export function Step({ children, className }: { children: ReactNode; className?:
     </motion.div>
   );
 }
-
-/** A switch that flips on when its row arrives. */
-export function Switch() {
-  return (
-    <motion.span
-      className="toggle"
-      variants={{
-        hidden: { backgroundColor: "var(--rule)" },
-        shown: { backgroundColor: "var(--btn)", transition: { delay: 0.35 } },
-      }}
-    >
-      <motion.span
-        className="toggle-knob"
-        variants={{
-          hidden: { x: 0 },
-          shown: {
-            x: 14,
-            transition: { delay: 0.35, type: "spring", stiffness: 500, damping: 30 },
-          },
-        }}
-      />
-    </motion.span>
-  );
-}

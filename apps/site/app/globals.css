@@ -632,6 +632,152 @@ details p {
   padding: 16px;
 }
 
+/* Interactive demos */
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.crew-cell {
+  background: transparent;
+  text-align: left;
+  justify-items: start;
+  transition: background 0.2s;
+}
+.crew-cell:hover {
+  background: var(--panel);
+}
+.crew-cell.selected {
+  background: var(--panel);
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+.crew-cell:focus-visible {
+  outline-offset: -2px;
+}
+.crew-face-wrap {
+  display: block;
+}
+.crew-detail {
+  border: 1px solid var(--rule);
+  border-top: 0;
+  padding: 20px 22px;
+  min-height: 92px;
+}
+.crew-detail-inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+.crew-says {
+  font-size: 16px;
+}
+.crew-meta {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.crew-meta b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.saved {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--soft);
+}
+.saved::before {
+  content: "✓ ";
+  color: var(--ink);
+}
+.mock-stack {
+  display: grid;
+  gap: 10px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  background: var(--raised);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  justify-self: start;
+  transition: background 0.2s;
+}
+.chip:hover {
+  background: var(--rule);
+}
+.chip.active {
+  background: var(--btn);
+  color: var(--btn-ink);
+}
+.hint {
+  color: var(--soft);
+  font-size: 13px;
+}
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.run {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.run:hover {
+  background: var(--surface);
+}
+.toggle {
+  flex: none;
+  background: var(--rule);
+  transition: background 0.2s;
+}
+.toggle.on {
+  background: var(--btn);
+}
+.note-switch {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--soft);
+  font-size: 12px;
+}
+.notes {
+  display: grid;
+  gap: 8px;
+}
+.note {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding-right: 4px;
+}
+.note-x {
+  background: transparent;
+  color: var(--soft);
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 4px;
+}
+.note-x:hover {
+  color: var(--ink);
+}
+
 @media (max-width: 1000px) {
   .crew {
     grid-template-columns: repeat(3, minmax(0, 1fr));

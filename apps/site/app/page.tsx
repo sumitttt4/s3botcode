@@ -6,17 +6,10 @@ import {
 import type { ReactNode } from "react";
 
 import { AntigravityLogo, ClaudeLogo, OpenAILogo, OpenCodeLogo } from "./Logos";
-import { MotionRoot, Reveal, Sequence, Step, Switch } from "./Motion";
+import { CrewDemo, HandoffDemo, HatchDemo, MemoryDemo, RoutinesDemo } from "./Demos";
+import { MotionRoot, Reveal, Sequence, Step } from "./Motion";
 import { BotFace, PixelIcon } from "./Pixels";
 import { Texture, type TextureKind } from "./Texture";
-
-function Bot({ name, size = "md" }: { name: string; size?: "sm" | "md" }) {
-  return (
-    <span className={`bot-chip ${size}`}>
-      <BotFace name={name} className="bot-chip-face" />
-    </span>
-  );
-}
 
 const PROVIDERS = [
   { name: "Claude Code", logo: <ClaudeLogo className="logo" /> },
@@ -24,15 +17,6 @@ const PROVIDERS = [
   { name: "Antigravity", logo: <AntigravityLogo className="logo" /> },
   { name: "OpenCode", logo: <OpenCodeLogo className="logo" /> },
 ];
-
-const CREW = [
-  ["Hatch", "Makes new bots from a description"],
-  ["Atlas", "Reads the docs and sums them up"],
-  ["Echo", "Reviews every new pull request"],
-  ["Pip", "Writes and fixes tests"],
-  ["Nova", "Drafts release notes"],
-  ["Rook", "Watches CI on main"],
-] as const;
 
 function Window({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -235,16 +219,13 @@ export default function Home() {
               <span className="sub">Start with one bot. Add more as the work grows.</span>
             </h2>
           </Reveal>
-          <Sequence className="crew">
-            {CREW.map(([name, role]) => (
-              <Step className="crew-cell" key={name}>
-                <BotFace name={name} className="crew-face" />
-                <b>{name}</b>
-                <span>{role}</span>
-              </Step>
-            ))}
-          </Sequence>
-          <p className="footnote">Every bot gets a face drawn from its name. These are examples.</p>
+          <Reveal>
+            <CrewDemo />
+          </Reveal>
+          <p className="footnote">
+            Tap a bot to hear from it. Every bot gets a face drawn from its name; these are
+            examples.
+          </p>
         </div>
       </section>
 
@@ -257,20 +238,7 @@ export default function Home() {
         texture="paper"
         label="New bot"
       >
-        <Sequence className="mock">
-          <Step className="bubble me">I need a bot that keeps our changelog tidy</Step>
-          <Step className="bubble them">
-            <Bot name="Hatch" size="sm" /> Here is a draft. Approve it to save.
-          </Step>
-          <Step className="draft">
-            <Bot name="Quill" />
-            <div>
-              <b>Quill</b>
-              <span>Writes changelog entries from merged pull requests</span>
-            </div>
-            <span className="approve">Approve</span>
-          </Step>
-        </Sequence>
+        <HatchDemo />
       </Chapter>
 
       <Chapter
@@ -282,22 +250,7 @@ export default function Home() {
         texture="dither"
         label="Routines"
       >
-        <Sequence className="mock">
-          {[
-            ["Rook", "Check CI on main", "Every hour"],
-            ["Echo", "Review new pull requests", "Weekdays at 9:00"],
-            ["Nova", "Draft release notes", "Fridays at 16:00"],
-          ].map(([name, job, when]) => (
-            <Step className="row" key={name}>
-              <Bot name={name!} size="sm" />
-              <div>
-                <b>{job}</b>
-                <span>{when}</span>
-              </div>
-              <Switch />
-            </Step>
-          ))}
-        </Sequence>
+        <RoutinesDemo />
       </Chapter>
 
       <Chapter
@@ -309,14 +262,7 @@ export default function Home() {
         texture="grain"
         label="Atlas · Memory"
       >
-        <Sequence className="mock">
-          <Step className="note-head">
-            <Bot name="Atlas" size="sm" /> <b>Atlas</b> <span>3 notes</span>
-          </Step>
-          <Step className="note">Use pnpm, never npm.</Step>
-          <Step className="note">Tests live next to the file they test.</Step>
-          <Step className="note">Ask before touching the database.</Step>
-        </Sequence>
+        <MemoryDemo />
       </Chapter>
 
       <Chapter
@@ -328,27 +274,7 @@ export default function Home() {
         texture="dots"
         label="Thread"
       >
-        <Sequence className="mock">
-          <Step className="thread">
-            <Bot name="Echo" size="sm" />
-            <div>
-              <b>Echo</b> found a flaky test. <span className="mention">@Pip</span> can you fix it?
-            </div>
-          </Step>
-          <Step className="thread nested">
-            <Bot name="Pip" size="sm" />
-            <div>
-              <b>Pip</b> fixed it. 42 tests pass.
-            </div>
-          </Step>
-          <Step className="ask">
-            <span>Pip wants to push to fix/flaky-test</span>
-            <span className="ask-actions">
-              <span className="deny">Deny</span>
-              <span className="allow">Allow</span>
-            </span>
-          </Step>
-        </Sequence>
+        <HandoffDemo />
       </Chapter>
 
       <section className="band gutter rule" id="start">
