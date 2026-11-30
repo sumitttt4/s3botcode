@@ -1,7 +1,7 @@
 import {
   PRODUCT_HOMEPAGE,
   PRODUCT_HOSTED_APP_URL,
-  PRODUCT_RELEASES_URL,
+  PRODUCT_DOWNLOAD_URL,
 } from "@t3tools/shared/branding";
 import type { ReactNode } from "react";
 
@@ -158,7 +158,7 @@ export default function Home() {
               Questions
             </a>
           </div>
-          <a className="pill-btn" href={PRODUCT_RELEASES_URL}>
+          <a className="pill-btn" href={PRODUCT_DOWNLOAD_URL}>
             Download
           </a>
         </div>
@@ -172,7 +172,7 @@ export default function Home() {
               <span className="sub">Bots and coding agents, side by side.</span>
             </h1>
             <div className="cta">
-              <a className="btn primary" href={PRODUCT_RELEASES_URL}>
+              <a className="btn primary" href={PRODUCT_DOWNLOAD_URL}>
                 <PixelIcon name="download" className="btn-icon" /> Download for Windows
               </a>
               <a className="btn ghost" href={PRODUCT_HOSTED_APP_URL}>
@@ -400,7 +400,7 @@ export default function Home() {
             <span className="sub">Free, open source and in beta.</span>
           </h2>
           <div className="cta">
-            <a className="btn primary" href={PRODUCT_RELEASES_URL}>
+            <a className="btn primary" href={PRODUCT_DOWNLOAD_URL}>
               <PixelIcon name="download" className="btn-icon" /> Download for Windows
             </a>
             <a className="btn ghost" href={PRODUCT_HOMEPAGE}>
@@ -420,7 +420,7 @@ export default function Home() {
           </div>
           <div>
             <h4>Product</h4>
-            <a href={PRODUCT_RELEASES_URL}>Download</a>
+            <a href={PRODUCT_DOWNLOAD_URL}>Download</a>
             <a href={PRODUCT_HOSTED_APP_URL}>Web app</a>
             <a href={PRODUCT_HOMEPAGE}>Source code</a>
           </div>

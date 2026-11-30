@@ -101,15 +101,20 @@ jobs:
           path: ${{ runner.temp }}/release-win/*.exe
           if-no-files-found: warn
 
+      # The fixed-name copy keeps one download link working for every release:
+      # /releases/latest/download/S3botcode-Setup-x64.exe
       - name: Publish the release
         if: github.ref_type == 'tag'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: >-
-          gh release create $env:GITHUB_REF_NAME (Get-ChildItem "$env:RUNNER_TEMP\release-win\*.exe").FullName
-          --title "S3botcode $env:GITHUB_REF_NAME" --prerelease
-          --notes "Windows 10 and 11, x64. The installer is not code-signed yet: when SmartScreen warns, choose More info, then Run anyway. No auto-update; install new versions by hand."
+        run: |
+          $installer = (Get-ChildItem "$env:RUNNER_TEMP\release-win\*.exe" | Select-Object -First 1).FullName
+          $stable = Join-Path $env:RUNNER_TEMP "S3botcode-Setup-x64.exe"
+          Copy-Item $installer $stable
+          gh release create $env:GITHUB_REF_NAME $installer $stable --latest `
+            --title "S3botcode $env:GITHUB_REF_NAME (beta)" `
+            --notes "Windows 10 and 11, x64. Beta. The installer is not code-signed yet: when SmartScreen warns, choose More info, then Run anyway. No auto-update; install new versions by hand."
 
       - name: Upload smoke report
         if: always()

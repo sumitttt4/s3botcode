@@ -46,3 +46,6 @@ export const PRODUCT_TELEMETRY_ENABLED = false;
 /** Plain-text factual attribution required by the upstream trademark policy. */
 export const PRODUCT_UPSTREAM_ATTRIBUTION =
   "An unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or maintained by T3 Tools, Inc.";
+
+/** Always the newest release's installer: the release workflow uploads it under this fixed name. */
+export const PRODUCT_DOWNLOAD_URL = `${PRODUCT_RELEASES_URL}/latest/download/S3botcode-Setup-x64.exe`;

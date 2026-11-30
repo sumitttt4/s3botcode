@@ -44,11 +44,9 @@ Codex, Antigravity and OpenCode. It never handles their login tokens.
 
 ## Install
 
-1. Download the installer from the latest successful
-   [**Windows build**](https://github.com/sumitttt4/s3botcode/actions/workflows/product-windows.yml)
-   run (artifact `S3botcode-windows-x64`), or from
-   [Releases](https://github.com/sumitttt4/s3botcode/releases) once there are any.
-2. Run `S3botcode-<version>-x64.exe`. It is not code-signed yet, so Windows SmartScreen warns:
+1. [**Download the installer**](https://github.com/sumitttt4/s3botcode/releases/latest/download/S3botcode-Setup-x64.exe)
+   (always the newest release; every version is on [Releases](https://github.com/sumitttt4/s3botcode/releases)).
+2. Run `S3botcode-Setup-x64.exe`. It is not code-signed yet, so Windows SmartScreen warns:
    choose **More info → Run anyway**.
 3. It installs for your user only and does not touch T3 Code or R3 Code if you have them:
 
