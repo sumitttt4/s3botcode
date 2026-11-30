@@ -39,7 +39,7 @@ Codex, Antigravity and OpenCode. It never handles their login tokens.
   nested under the first.
 - **Asks first.** New threads ask before acting, and each request shows as a card with **Allow** and
   **Deny**.
-- **Quiet look.** Dark by default (pure black), with a paper-white light mode and optional still
+- **Quiet look.** Dark by default (pure black), with a pure white light mode and optional still
   backgrounds (Paper, Dither, Dots, Grain) under Settings → Appearance.
 
 ## Install

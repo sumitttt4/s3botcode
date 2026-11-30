@@ -1,54 +1,54 @@
-/* S3botcode's own look: ink on warm paper, and ink on pure black. It overrides only the stock
+/* S3botcode's own look: ink on pure white, and ink on pure black. It overrides only the stock
    tokens, so a built-in or custom theme picked in Settings still wins (it sets inline values). */
 :root {
-  --background: #f6f3ec;
-  --foreground: #1b1a17;
-  --card: #fbfaf6;
+  --background: #fff;
+  --foreground: #0a0a0a;
+  --card: #fafafa;
   --card-foreground: var(--foreground);
-  --popover: #fdfcf9;
+  --popover: #fff;
   --popover-foreground: var(--foreground);
-  --primary: #1b1a17;
-  --primary-foreground: #f6f3ec;
-  --secondary: #efebe2;
+  --primary: #0a0a0a;
+  --primary-foreground: #fff;
+  --secondary: #f4f4f4;
   --secondary-foreground: var(--foreground);
-  --muted: #efebe2;
-  --muted-foreground: #6d685e;
-  --accent: #ebe6db;
+  --muted: #f4f4f4;
+  --muted-foreground: #6b6b6b;
+  --accent: #f0f0f0;
   --accent-foreground: var(--foreground);
-  --message-surface: #e9e4d8;
-  --border: #e2ddd1;
-  --input: #d5cfc1;
-  --ring: #1b1a17;
-  --update: #1b1a17;
-  --update-foreground: #1b1a17;
-  --sidebar: #f0ece3;
-  --sidebar-control-surface: #e8e3d8;
-  --sidebar-row-hover: #ebe6db;
-  --sidebar-row-active: #fbfaf6;
-  --sidebar-row-selected: #fbfaf6;
-  --code-background: #f1ede4;
-  --terminal-background: #f6f3ec;
+  --message-surface: #efefef;
+  --border: #e6e6e6;
+  --input: #d6d6d6;
+  --ring: #0a0a0a;
+  --update: #0a0a0a;
+  --update-foreground: #0a0a0a;
+  --sidebar: #fafafa;
+  --sidebar-control-surface: #ececec;
+  --sidebar-row-hover: #f0f0f0;
+  --sidebar-row-active: #fafafa;
+  --sidebar-row-selected: #fafafa;
+  --code-background: #f5f5f5;
+  --terminal-background: #fff;
 }
 
 [data-app-sidebar] {
-  --background: #f6f3ec;
-  --foreground: #1b1a17;
-  --card: #fbfaf6;
-  --card-foreground: #1b1a17;
-  --accent: #ebe6db;
-  --accent-foreground: #1b1a17;
-  --muted: #efebe2;
-  --muted-foreground: #6d685e;
-  --border: #e2ddd1;
-  --input: #d5cfc1;
-  --sidebar: #f0ece3;
-  --sidebar-foreground: #1b1a17;
-  --sidebar-muted-foreground: #6d685e;
-  --sidebar-control-surface: #e8e3d8;
-  --sidebar-row-hover: #ebe6db;
-  --sidebar-row-active: #fbfaf6;
-  --sidebar-row-selected: #fbfaf6;
-  --sidebar-border: #e2ddd1;
+  --background: #fff;
+  --foreground: #0a0a0a;
+  --card: #fafafa;
+  --card-foreground: #0a0a0a;
+  --accent: #f0f0f0;
+  --accent-foreground: #0a0a0a;
+  --muted: #f4f4f4;
+  --muted-foreground: #6b6b6b;
+  --border: #e6e6e6;
+  --input: #d6d6d6;
+  --sidebar: #fafafa;
+  --sidebar-foreground: #0a0a0a;
+  --sidebar-muted-foreground: #6b6b6b;
+  --sidebar-control-surface: #ececec;
+  --sidebar-row-hover: #f0f0f0;
+  --sidebar-row-active: #fafafa;
+  --sidebar-row-selected: #fafafa;
+  --sidebar-border: #e6e6e6;
 }
 
 :root.dark {

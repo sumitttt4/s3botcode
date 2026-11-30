@@ -59,7 +59,7 @@ export function Texture({ kind, className }: { kind: TextureKind; className?: st
       ) : kind === "dither" ? (
         <Dithering
           colorBack={background}
-          colorFront={faint(dark ? 0.16 : 0.14)}
+          colorFront={faint(dark ? 0.2 : 0.16)}
           shape="warp"
           type="8x8"
           size={3}

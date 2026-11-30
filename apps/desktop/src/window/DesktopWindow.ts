@@ -172,7 +172,7 @@ function getIconOption(
 
 function getInitialWindowBackgroundColor(shouldUseDarkColors: boolean): string {
   // Pure black and paper, the app's two canvases.
-  return shouldUseDarkColors ? "#000000" : "#f6f3ec";
+  return shouldUseDarkColors ? "#000000" : "#ffffff";
 }
 
 type DisplayBounds = Pick<Electron.Rectangle, "x" | "y" | "width" | "height">;
@@ -276,7 +276,7 @@ function buildConnectingSplashDataUrl(
 ): string {
   const background = getInitialWindowBackgroundColor(shouldUseDarkColors);
   const label = shouldUseDarkColors ? "#a3a3a3" : "#6d685e";
-  const accent = shouldUseDarkColors ? "#f2f2f0" : "#1b1a17";
+  const accent = shouldUseDarkColors ? "#f2f2f0" : "#0a0a0a";
   const track = shouldUseDarkColors ? "rgba(242,242,240,0.18)" : "rgba(27,26,23,0.18)";
   const message = progress
     ? `Upgrading database (${progress.current} of ${progress.total})`
