@@ -76,6 +76,18 @@ Read [docs/product/KNOWN_LIMITS.md](docs/product/KNOWN_LIMITS.md) before relying
 version: early work; Windows x64 only; tested with a built-in recorded test provider, not with a
 real AI provider; unsigned; no auto-update; some T3 Code text and links remain.
 
+## Host the web interface on Cloudflare (optional)
+
+The web interface can be hosted on Cloudflare Pages, so people can open it in a browser and pair it
+with an S3botcode server they run. The server itself stays on your computer: it runs the AI
+command-line tools installed there, which Cloudflare cannot do.
+
+`.github/workflows/cloudflare-pages.yml` builds `apps/web` and uploads it on every push to `main`.
+To turn it on, add two repository secrets under Settings → Secrets and variables → Actions:
+`CLOUDFLARE_API_TOKEN` (a token with **Cloudflare Pages: Edit**) and `CLOUDFLARE_ACCOUNT_ID`.
+The site appears at `https://s3botcode.pages.dev`; set the variable `CLOUDFLARE_PAGES_PROJECT` to
+use another project name. Without the secrets the workflow builds and skips the upload.
+
 ## Build from source
 
 Requirements: Node.js 26.13.1, pnpm 12.14.0, Git. On Windows:
