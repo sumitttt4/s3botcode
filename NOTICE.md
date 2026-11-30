@@ -30,5 +30,3 @@ The optional backgrounds (Settings → Appearance → Background) are drawn with
 ## Fonts
 
 The interface font is **Manrope** (Copyright 2018 The Manrope Project Authors), bundled through `@fontsource-variable/manrope` and licensed under the SIL Open Font License 1.1; the license text ships in that package and is listed in the app's third-party notices.
-
-The landing page (`apps/site`) uses **Apfel Grotezk Mittel** (Copyright 2023 Collletttivo), licensed under the SIL Open Font License 1.1; the license text is in `apps/site/app/fonts/ApfelGrotezk-LICENSE.txt`.

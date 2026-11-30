@@ -3,30 +3,27 @@ import {
   PRODUCT_HOSTED_APP_URL,
   PRODUCT_RELEASES_URL,
 } from "@t3tools/shared/branding";
-import type { ReactNode } from "react";
 
 import { AntigravityLogo, ClaudeLogo, OpenAILogo, OpenCodeLogo } from "./Logos";
 import { BotFace, PixelIcon } from "./Pixels";
 import { Texture } from "./Texture";
 
-type Tint = "mint" | "peach" | "sky" | "lilac" | "butter" | "rose";
-
-function Bot({ name, tint, size = "md" }: { name: string; tint: Tint; size?: "sm" | "md" | "lg" }) {
+function Bot({ name, size = "md" }: { name: string; size?: "sm" | "md" | "lg" }) {
   return (
-    <span className={`bot-chip ${tint} ${size}`}>
+    <span className={`bot-chip ${size}`}>
       <BotFace name={name} className="bot-chip-face" />
     </span>
   );
 }
 
-function Provider({ logo, name }: { logo: ReactNode; name: string }) {
-  return (
-    <span className="provider-chip">
-      {logo}
-      {name}
-    </span>
-  );
-}
+const CREW = [
+  ["Hatch", "makes bots"],
+  ["Atlas", "researches"],
+  ["Echo", "reviews code"],
+  ["Pip", "writes tests"],
+  ["Nova", "ships releases"],
+  ["Rook", "watches CI"],
+] as const;
 
 const PROVIDERS = [
   { name: "Claude Code", logo: <ClaudeLogo className="logo" /> },
@@ -37,7 +34,6 @@ const PROVIDERS = [
 
 const STEPS = [
   {
-    tint: "sky" as Tint,
     title: "Install it",
     body: "Run the Windows installer. It sets up for your user only and asks for no account.",
     extra: (
@@ -47,7 +43,6 @@ const STEPS = [
     ),
   },
   {
-    tint: "butter" as Tint,
     title: "Sign in to your AI tool",
     body: "Use the coding tool you already have. S3botcode starts it the normal way and never sees your login.",
     extra: (
@@ -62,16 +57,15 @@ const STEPS = [
     ),
   },
   {
-    tint: "rose" as Tint,
     title: "Describe a bot",
     body: "Tell Hatch what you need in plain words. You approve the draft before it is saved.",
     extra: (
       <div className="mini-row">
-        {(["Hatch", "Atlas", "Echo", "Pip", "Nova", "Rook"] as const).map((name, index) => (
+        {(["Hatch", "Atlas", "Echo", "Pip", "Nova", "Rook"] as const).map((name) => (
           <Bot
             key={name}
             name={name}
-            tint={(["lilac", "mint", "sky", "peach", "butter", "rose"] as const)[index]!}
+
             size="sm"
           />
         ))}
@@ -79,7 +73,6 @@ const STEPS = [
     ),
   },
   {
-    tint: "mint" as Tint,
     title: "Hand it real work",
     body: "Give it the task you keep putting off. New threads ask before they act.",
     extra: <div className="mini-bubble">Review the open pull requests every morning</div>,
@@ -140,55 +133,43 @@ export default function Home() {
       </nav>
 
       <header className="hero gutter" id="top">
-        <div className="wrap hero-inner">
-          <span className="available">
-            <WindowsMark /> Windows 10 and 11 · free and open source
-          </span>
-          <h1>
-            meet your <Bot name="Hatch" tint="lilac" size="lg" /> crew
-          </h1>
-          <p className="lede">
-            Bots with their own jobs, memory and routines, working through the{" "}
-            {PROVIDERS.map((provider, index) => (
-              <span key={provider.name}>
-                <Provider logo={provider.logo} name={provider.name} />
-                {index < PROVIDERS.length - 2 ? ", " : index === PROVIDERS.length - 2 ? " or " : ""}
-              </span>
-            ))}{" "}
-            you already use.
-          </p>
-          <div className="cta">
-            <a className="btn primary" href={PRODUCT_RELEASES_URL}>
-              <PixelIcon name="download" className="btn-icon" /> Download for Windows
-            </a>
-            <a className="btn ghost" href={PRODUCT_HOMEPAGE}>
-              Star on GitHub
-            </a>
+        <Texture kind="dither" className="hero-texture" />
+        <div className="wrap hero-grid">
+          <div>
+            <h1>Bots and coding agents, side by side.</h1>
+            <p className="lede">
+              S3botcode is a desktop app where named bots and your coding agents share one quiet
+              workspace. Bring the AI tools you already use. Your chats and bots stay on your
+              computer.
+            </p>
+            <div className="cta">
+              <a className="btn primary" href={PRODUCT_RELEASES_URL}>
+                <PixelIcon name="download" className="btn-icon" /> Download for Windows
+              </a>
+              <a className="btn ghost" href={PRODUCT_HOSTED_APP_URL}>
+                Open the web app
+              </a>
+            </div>
+            <p className="fine">
+              Windows 10 and 11, x64. Free and open source. The web app pairs with S3botcode running
+              on your computer.
+            </p>
           </div>
-          <p className="fine">
-            Prefer a browser? <a href={PRODUCT_HOSTED_APP_URL}>Open the web app</a> and pair it with
-            S3botcode on your computer.
-          </p>
+          <div className="crew" aria-label="A few bots">
+            {CREW.map(([name, role]) => (
+              <div className="crew-card" key={name}>
+                <BotFace name={name} className="crew-face" />
+                <b>{name}</b>
+                <span>{role}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </header>
 
       <section className="gutter">
         <div className="wrap stage">
-          <Texture kind="dither" className="stage-texture" />
-          <div className="stage-bots" aria-hidden>
-            <span className="float f1">
-              <Bot name="Atlas" tint="mint" />
-              <em>reading the docs</em>
-            </span>
-            <span className="float f2">
-              <Bot name="Echo" tint="sky" />
-              <em>reviewing 3 PRs</em>
-            </span>
-            <span className="float f3">
-              <Bot name="Nova" tint="butter" />
-              <em>tagging v0.2</em>
-            </span>
-          </div>
+          <Texture kind="dots" className="stage-texture" />
           <picture>
             <source media="(prefers-color-scheme: dark)" srcSet="/images/screenshot-dark.webp" />
             <img
@@ -211,26 +192,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="band gutter">
-        <div className="wrap">
-          <p className="statement">
-            Tell a bot <Bot name="Echo" tint="sky" size="sm" /> what you need. It opens a thread{" "}
-            <span className="inline-icon">
-              <PixelIcon name="play" className="mini-icon" />
-            </span>
-            , gets the work done with your coding agent, and asks{" "}
-            <span className="inline-icon">
-              <PixelIcon name="check" className="mini-icon" />
-            </span>{" "}
-            before anything it should not do alone.
-          </p>
-        </div>
-      </section>
-
       <section className="band gutter" id="features">
         <div className="wrap">
           <div className="section-head">
-            <h2>a crew that works the way you do.</h2>
+            <h2>A crew that works the way you do.</h2>
             <p>
               Start with one bot. Add more as the work grows. Each one keeps its own chat, job and
               memory.
@@ -243,7 +208,7 @@ export default function Home() {
               <div className="mock">
                 <div className="bubble me">I need a bot that keeps our changelog tidy</div>
                 <div className="draft">
-                  <Bot name="Quill" tint="peach" />
+                  <Bot name="Quill" />
                   <div>
                     <b>Quill</b>
                     <span>Writes changelog entries from merged PRs</span>
@@ -257,12 +222,12 @@ export default function Home() {
               <p>On an interval, at a set time, once, or when a webhook arrives.</p>
               <div className="mock">
                 {[
-                  ["Rook", "mint", "Check CI on main", "every hour"],
-                  ["Echo", "sky", "Review new PRs", "weekdays at 9:00"],
-                  ["Nova", "butter", "Draft release notes", "Fridays at 16:00"],
-                ].map(([name, tint, job, when]) => (
+                  ["Rook", "Check CI on main", "every hour"],
+                  ["Echo", "Review new PRs", "weekdays at 9:00"],
+                  ["Nova", "Draft release notes", "Fridays at 16:00"],
+                ].map(([name, job, when]) => (
                   <div className="row" key={name}>
-                    <Bot name={name!} tint={tint as Tint} size="sm" />
+                    <Bot name={name!} size="sm" />
                     <div>
                       <b>{job}</b>
                       <span>{when}</span>
@@ -277,7 +242,7 @@ export default function Home() {
               <p>Notes on how you like things done. Read them, edit them, or switch memory off.</p>
               <div className="mock">
                 <div className="note-head">
-                  <Bot name="Atlas" tint="mint" size="sm" /> <b>Atlas</b> <span>3 notes</span>
+                  <Bot name="Atlas" size="sm" /> <b>Atlas</b> <span>3 notes</span>
                 </div>
                 <div className="note highlight">Use pnpm, never npm.</div>
                 <div className="note">Tests live next to the file they test.</div>
@@ -289,14 +254,14 @@ export default function Home() {
               <p>Mention another bot with @. Its work opens as a thread nested under yours.</p>
               <div className="mock">
                 <div className="thread">
-                  <Bot name="Echo" tint="sky" size="sm" />
+                  <Bot name="Echo" size="sm" />
                   <div>
                     <b>Echo</b> found a flaky test. <span className="mention">@Pip</span> can you
                     fix it?
                   </div>
                 </div>
                 <div className="thread nested">
-                  <Bot name="Pip" tint="peach" size="sm" />
+                  <Bot name="Pip" size="sm" />
                   <div>
                     <b>Pip</b> fixed it, 42 tests pass.
                   </div>
@@ -316,10 +281,10 @@ export default function Home() {
 
       <section className="band gutter" id="start">
         <div className="wrap">
-          <h2>from install to a working bot in a few minutes.</h2>
+          <h2>Up and running.</h2>
           <div className="steps">
             {STEPS.map((step, index) => (
-              <article className={`step ${step.tint}`} key={step.title}>
+              <article className="step" key={step.title}>
                 <span className="step-number">{index + 1}</span>
                 <h3>{step.title}</h3>
                 <p>{step.body}</p>
@@ -333,11 +298,10 @@ export default function Home() {
       <section className="band gutter" id="questions">
         <div className="wrap faq">
           <div>
-            <h2>questions.</h2>
+            <h2>Questions</h2>
             <p className="muted">
               Something else? <a href={`${PRODUCT_HOMEPAGE}/issues`}>Open an issue on GitHub</a>.
             </p>
-            <Bot name="Hatch" tint="lilac" size="lg" />
           </div>
           <div className="faq-list">
             {QUESTIONS.map(([question, answer]) => (
@@ -353,15 +317,8 @@ export default function Home() {
       <section className="final">
         <Texture kind="paper" className="final-texture" />
         <div className="final-inner gutter">
-          <div className="final-bots" aria-hidden>
-            <Bot name="Atlas" tint="mint" />
-            <Bot name="Echo" tint="sky" />
-            <Bot name="Hatch" tint="lilac" />
-            <Bot name="Pip" tint="peach" />
-            <Bot name="Nova" tint="butter" />
-          </div>
-          <h2 className="final-title">meet your first bot.</h2>
-          <p>Free on your own computer. It could be working in a few minutes.</p>
+          <h2 className="final-title">Give your agents a crew.</h2>
+          <p>Free, open source and in beta.</p>
           <div className="cta centred">
             <a className="btn primary" href={PRODUCT_RELEASES_URL}>
               <PixelIcon name="download" className="btn-icon" /> Download for Windows
@@ -408,16 +365,5 @@ export default function Home() {
         </p>
       </footer>
     </>
-  );
-}
-
-function WindowsMark() {
-  return (
-    <svg aria-hidden className="win-mark" viewBox="0 0 16 16">
-      <path
-        fill="currentColor"
-        d="M0 0h7.5v7.5H0zM8.5 0H16v7.5H8.5zM0 8.5h7.5V16H0zM8.5 8.5H16V16H8.5z"
-      />
-    </svg>
   );
 }
