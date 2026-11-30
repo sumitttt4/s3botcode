@@ -11,8 +11,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshot-dark.webp" />
-    <img src="docs/images/screenshot-light.webp" alt="S3botcode: a bot's chat, with the list of bots and coding threads on the left" />
+    <source media="(prefers-color-scheme: dark)" srcset="apps/site/public/images/screenshot-dark.webp" />
+    <img src="apps/site/public/images/screenshot-light.webp" alt="S3botcode: a bot's chat, with the list of bots and coding threads on the left" />
   </picture>
 </p>
 
@@ -89,17 +89,20 @@ S3botcode sends no usage data or crash reports to anyone. Your chats, bots and s
 your data folder. What you send in a thread goes to the AI provider that thread uses, under that
 provider's terms.
 
-## Host the web interface (optional)
+## Website and web app
 
-The web interface can be hosted on Cloudflare Pages, so people can open it in a browser and pair it
-with an S3botcode app they run. The app itself always runs on your computer, because it drives the
-coding tools installed there.
+Two Cloudflare Workers, both static, deployed from this repository:
 
-[`.github/workflows/cloudflare-pages.yml`](.github/workflows/cloudflare-pages.yml) builds and
-uploads it on every push to `main` once you add two repository secrets (Settings → Secrets and
-variables → Actions): `CLOUDFLARE_API_TOKEN`, with the **Cloudflare Pages: Edit** permission, and
-`CLOUDFLARE_ACCOUNT_ID`. It publishes to `https://s3botcode.pages.dev` unless you set the variable
-`CLOUDFLARE_PAGES_PROJECT`.
+| Worker          | Address                                  | Serves                                                         |
+| --------------- | ---------------------------------------- | -------------------------------------------------------------- |
+| `s3botcode`     | https://s3botcode.sumit4.workers.dev     | The landing page ([`apps/site`](apps/site/public))             |
+| `s3botcode-app` | https://s3botcode-app.sumit4.workers.dev | The web interface, which pairs with S3botcode on your computer |
+
+In the Cloudflare Workers build settings for this repository, use **Build command** `pnpm run build`
+and **Deploy command** `pnpm run deploy:cloudflare`, which deploys both. The app itself always runs
+on your computer, because it drives the coding tools installed there. If the web interface moves to
+another address, change `PRODUCT_HOSTED_APP_URL` in
+[`packages/shared/src/branding.ts`](packages/shared/src/branding.ts) to match.
 
 ## Build from source
 

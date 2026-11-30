@@ -1,0 +1,10 @@
+// The hosted web interface. Its address must match PRODUCT_HOSTED_APP_URL in
+// packages/shared/src/branding.ts, which is how the build knows it has no server of its own.
+{
+  "name": "s3botcode-app",
+  "compatibility_date": "2026-11-30",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+  },
+}

@@ -125,19 +125,23 @@ describe("link round trips", () => {
     expect(promptLinkAppPath("t3code-dev://threads/env-1/thread-1")).toBe("/env-1/thread-1");
     expect(promptLinkAppPath("t3bots://threads/env-1/thread-1")).toBe("/env-1/thread-1");
     expect(promptLinkAppPath("r3code://threads/env-1/thread-1")).toBe("/env-1/thread-1");
-    expect(promptLinkAppPath("https://app.t3.codes/env-1/thread-1?prompt=go")).toBe(
-      "/env-1/thread-1?prompt=go",
-    );
-    expect(promptLinkAppPath("https://app.t3.codes/threads/env-1/thread-1")).toBe(
-      "/env-1/thread-1",
-    );
-    expect(promptLinkAppPath("https://app.t3.codes/threads/env-1/thread-1?prompt=go")).toBe(
-      "/env-1/thread-1?prompt=go",
-    );
+    expect(
+      promptLinkAppPath("https://s3botcode-app.sumit4.workers.dev/env-1/thread-1?prompt=go"),
+    ).toBe("/env-1/thread-1?prompt=go");
+    expect(
+      promptLinkAppPath("https://s3botcode-app.sumit4.workers.dev/threads/env-1/thread-1"),
+    ).toBe("/env-1/thread-1");
+    expect(
+      promptLinkAppPath(
+        "https://s3botcode-app.sumit4.workers.dev/threads/env-1/thread-1?prompt=go",
+      ),
+    ).toBe("/env-1/thread-1?prompt=go");
     // The web app's own thread route, reloaded, is no link.
-    expect(promptLinkAppPath("https://app.t3.codes/env-1/thread-1")).toBeNull();
-    expect(promptLinkAppPath("https://app.t3.codes/threads/env-1")).toBeNull();
-    expect(promptLinkAppPath("https://app.t3.codes/settings/general")).toBeNull();
+    expect(promptLinkAppPath("https://s3botcode-app.sumit4.workers.dev/env-1/thread-1")).toBeNull();
+    expect(promptLinkAppPath("https://s3botcode-app.sumit4.workers.dev/threads/env-1")).toBeNull();
+    expect(
+      promptLinkAppPath("https://s3botcode-app.sumit4.workers.dev/settings/general"),
+    ).toBeNull();
     expect(promptLinkAppPath("https://evil.test/new?prompt=hi")).toBeNull();
     expect(promptLinkAppPath("t3code://app/index.html")).toBeNull();
   });
@@ -146,8 +150,10 @@ describe("link round trips", () => {
     const canParse = URL.canParse;
     Reflect.deleteProperty(URL, "canParse");
     try {
-      expect(promptLinkAppPath("https://app.t3.codes/new?prompt=hi")).toBe("/new?prompt=hi");
-      expect(promptLinkAppPath("https://app.t3.codes/")).toBeNull();
+      expect(promptLinkAppPath("https://s3botcode-app.sumit4.workers.dev/new?prompt=hi")).toBe(
+        "/new?prompt=hi",
+      );
+      expect(promptLinkAppPath("https://s3botcode-app.sumit4.workers.dev/")).toBeNull();
       expect(promptLinkAppPath("not a url")).toBeNull();
     } finally {
       URL.canParse = canParse;

@@ -31,6 +31,9 @@ export const PRODUCT_PUBLISHER = "S3botcode contributors";
 export const PRODUCT_HOMEPAGE = "https://github.com/sumitttt4/s3botcode";
 /** Where users fetch new builds by hand. There is no auto-update feed. */
 export const PRODUCT_RELEASES_URL = "https://github.com/sumitttt4/s3botcode/releases";
+
+/** The hosted web interface: a static copy that pairs with an S3botcode server you run. */
+export const PRODUCT_HOSTED_APP_URL = "https://s3botcode-app.sumit4.workers.dev";
 /** This app never updates itself. Do not point a feed at T3's or R3's releases. */
 export const PRODUCT_AUTO_UPDATE_ENABLED = false;
 
