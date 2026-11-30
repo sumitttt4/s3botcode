@@ -6,7 +6,7 @@ name: Windows build
 on:
   push:
     branches: ["**"]
-    paths-ignore: ["**/*.md", "docs/**", ".github/upstream-workflows/**"]
+    paths-ignore: ["**/*.md", "docs/**"]
   workflow_dispatch:
     inputs:
       version:

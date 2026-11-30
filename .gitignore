@@ -51,3 +51,6 @@ node_modules/
 .pnpm-store/
 
 /packages/ssh/.ssh-launcher-test-*/
+
+# Reference source checked out by `pnpm sync:repos` for agents to read; not part of the app.
+/.repos/

@@ -1,4 +1,4 @@
-> **R3 Code fork.** This checkout is R3 Code, an unofficial fork of T3 Code with a Bots layer, not T3 Code itself. Open pull requests on `rohit3a/t3code` against `feat/bots-v1` (`gh pr create --repo rohit3a/t3code --base feat/bots-v1`), never on `pingdotgg/t3code`. Run `gh repo set-default rohit3a/t3code` first, because `gh` may resolve this fork to upstream. R3's contribution rules, checks and fork seams are in [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md). The root CONTRIBUTING.md and the T3 notes below describe upstream T3 Code.
+> **S3botcode.** This checkout is S3botcode, an unofficial fork of T3 Code (by way of R3 Code, which added Bots), not T3 Code itself. Work on branch `main` of `sumitttt4/codebot`; never open pull requests or issues on `pingdotgg/t3code` or `rohit3a/t3code`. The app's name and identity live in `packages/shared/src/branding.ts`; what was changed and why is in `docs/product/`. The T3 notes below describe the upstream codebase and still apply to the code.
 
 # T3 Code
 
@@ -95,7 +95,7 @@ See [00_development.md](docs/operations/00_development.md) for setup, ports, see
 - Conventional commit titles, plain language: `fix(web): new threads no longer spike CPU`.
 - Body: the problem in a sentence or two, then how you fixed it. End with the model and harness that did the work.
 - UI changes need before/after images; motion or timing needs a short video. Upload PR evidence to GitHub—never commit PR-only screenshots or assets.
-- One request is one PR. Split only when asked. Outside contributions follow [CONTRIBUTING.md](CONTRIBUTING.md#one-problem).
+- One request is one PR. Split only when asked. Outside contributions follow [CONTRIBUTING.md](CONTRIBUTING.md).
 - When babysitting: call `watch_pull_request` and end your turn. Do not poll or sleep. Verify each bot finding against the source, fix real ones, dismiss false positives with a written reason. Stay quiet when nothing is new; stop when bots are green on the latest commit.
 
 ## Documentation
