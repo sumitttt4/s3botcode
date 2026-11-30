@@ -60,6 +60,10 @@ const configuredHostedAppUrl = (() => {
   if (process.env.VERCEL_URL) {
     return `https://${process.env.VERCEL_URL}`;
   }
+  const cfPagesUrl = process.env.CF_PAGES_URL?.trim();
+  if (cfPagesUrl) {
+    return cfPagesUrl;
+  }
   return undefined;
 })();
 const sourcemapEnv = process.env.T3CODE_WEB_SOURCEMAP?.trim().toLowerCase();
