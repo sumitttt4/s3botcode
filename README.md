@@ -57,7 +57,8 @@ Codex, Antigravity and OpenCode. It never handles their login tokens.
    | Local port  | 3775 and up                         |
    | Link scheme | `s3botcode://`                      |
 
-There is no auto-update yet. To uninstall, use Windows Settings → Apps; your data folder is kept.
+Closing the window keeps S3botcode running in the tray so bots and routines carry on; quit from
+the tray icon. There is no auto-update yet. To uninstall, use Windows Settings → Apps; your data folder is kept.
 
 ## Connect an AI provider
 

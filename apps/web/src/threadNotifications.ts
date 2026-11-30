@@ -114,12 +114,12 @@ export function unlockNotificationAudio() {
 }
 
 export async function playNotificationSound(
-  kind: "completion" | "input",
+  kind: "completion" | "input" | "limit_reset",
   shouldPlay: () => boolean,
 ) {
   if (!audioContext || audioContext.state !== "running") return;
   const context = audioContext;
-  const url = kind === "completion" ? completionUrl : inputUrl;
+  const url = kind === "input" ? inputUrl : completionUrl;
   try {
     const decoded = await loadNotificationBuffer(context, url);
     if (!shouldPlay() || context.state !== "running") return;

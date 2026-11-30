@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import {
   createThreadNotificationGate,
   isSnoozedForNotification,
+  limitResetReminder,
   RELEASED_COMPLETION_GRACE_MS,
   type ThreadNotificationObservation,
 } from "./ThreadNotificationCoordinator.logic";
@@ -242,5 +243,44 @@ describe("isSnoozedForNotification", () => {
     ],
   ])("a completion %s is suppressed: %s", (_name, shell, completedAt, now, expected) => {
     expect(isSnoozedForNotification(shell, completedAt, now)).toBe(expected);
+  });
+});
+
+describe("limitResetReminder", () => {
+  const now = Date.parse("2026-11-30T12:00:00.000Z");
+  const limited = {
+    lastErrorClass: "usage_limit",
+    latestRunId: "run-1",
+    usageLimitResetAt: "2026-11-30T17:00:00.000Z",
+    limitRecovery: null,
+  };
+
+  it("reminds at the reset time of a limited run", () => {
+    expect(limitResetReminder(limited, now)).toEqual({
+      identity: "run-1:2026-11-30T17:00:00.000Z",
+      at: Date.parse("2026-11-30T17:00:00.000Z"),
+    });
+  });
+
+  it("stays quiet when the thread will resume on its own", () => {
+    const resuming = {
+      ...limited,
+      limitRecovery: { runId: "run-1", resetAt: limited.usageLimitResetAt, autoResume: true },
+    };
+    expect(limitResetReminder(resuming, now)).toBeNull();
+  });
+
+  it("still reminds when auto-resume was set for an earlier run", () => {
+    const stale = {
+      ...limited,
+      limitRecovery: { runId: "run-0", resetAt: limited.usageLimitResetAt, autoResume: true },
+    };
+    expect(limitResetReminder(stale, now)?.identity).toBe("run-1:2026-11-30T17:00:00.000Z");
+  });
+
+  it("ignores other failures, missing reset times and resets already past", () => {
+    expect(limitResetReminder({ ...limited, lastErrorClass: "provider_error" }, now)).toBeNull();
+    expect(limitResetReminder({ ...limited, usageLimitResetAt: null }, now)).toBeNull();
+    expect(limitResetReminder(limited, Date.parse("2026-11-30T18:00:00.000Z"))).toBeNull();
   });
 });

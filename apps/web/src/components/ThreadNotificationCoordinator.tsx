@@ -38,6 +38,7 @@ import { resolveSidebarThreadStatus, type SidebarThreadStatus } from "./Sidebar.
 import {
   createThreadNotificationGate,
   isSnoozedForNotification,
+  limitResetReminder,
   type ThreadNotificationKind,
   type ThreadNotificationObservation,
 } from "./ThreadNotificationCoordinator.logic";
@@ -72,6 +73,43 @@ export function startThreadNotifications(
     { environmentId: EnvironmentId; threadId: ThreadId; notification: Notification }
   >();
   const watched = new Map<EnvironmentId, WatchedEnvironment>();
+  // One reminder per limited run and reset time, keyed by thread.
+  const resetReminders = new Map<
+    string,
+    { readonly identity: string; readonly timer: ReturnType<typeof setTimeout> }
+  >();
+  const clearResetReminders = (shouldClear: (key: string) => boolean) => {
+    for (const [key, reminder] of resetReminders) {
+      if (!shouldClear(key)) continue;
+      clearTimeout(reminder.timer);
+      resetReminders.delete(key);
+    }
+  };
+  const syncResetReminders = (environmentId: EnvironmentId, entry: WatchedEnvironment) => {
+    const now = Date.now();
+    const wanted = new Map<string, { identity: string; at: number; threadId: ThreadId }>();
+    for (const [threadId, state] of entry.previous) {
+      if (state.thread.archivedAt !== null) continue;
+      const reminder = limitResetReminder(state.raw, now);
+      if (reminder !== null)
+        wanted.set(threadKey({ environmentId, threadId }), { ...reminder, threadId });
+    }
+    clearResetReminders(
+      (key) =>
+        parseThreadKey(key).environmentId === environmentId &&
+        wanted.get(key)?.identity !== resetReminders.get(key)?.identity,
+    );
+    for (const [key, { identity, at, threadId }] of wanted) {
+      if (resetReminders.has(key)) continue;
+      const timer = setTimeout(() => {
+        resetReminders.delete(key);
+        const state = entry.previous.get(threadId);
+        if (state && limitResetReminder(state.raw, at - 1)?.identity === identity)
+          present(environmentId, state, "limit_reset");
+      }, at - now);
+      resetReminders.set(key, { identity, timer });
+    }
+  };
 
   const trackNotification = (
     environmentId: EnvironmentId,
@@ -145,17 +183,19 @@ export function startThreadNotifications(
     const { notificationMode: mode, inAppNotificationsEnabled } = getClientSettings();
     const active = activeThread();
     const title =
-      kind === "completion"
-        ? m(msg("Thread completed"))
-        : status === "approval"
-          ? m(msg("Approval needed"))
-          : status === "limited"
-            ? m(msg("Usage limit reached"))
-            : status === "failed"
-              ? m(msg("Thread failed"))
-              : status === "request"
-                ? m(msg("Guest request"))
-                : m(msg("Input needed"));
+      kind === "limit_reset"
+        ? m(msg("Usage limit reset: ready to continue"))
+        : kind === "completion"
+          ? m(msg("Thread completed"))
+          : status === "approval"
+            ? m(msg("Approval needed"))
+            : status === "limited"
+              ? m(msg("Usage limit reached"))
+              : status === "failed"
+                ? m(msg("Thread failed"))
+                : status === "request"
+                  ? m(msg("Guest request"))
+                  : m(msg("Input needed"));
     if (hasNotificationSound(mode)) {
       void playNotificationSound(kind, () =>
         hasNotificationSound(getClientSettings().notificationMode),
@@ -170,13 +210,18 @@ export function startThreadNotifications(
       const toastKey = threadKey({ environmentId, threadId: thread.id });
       const toastId: ToastId = toastManager.add({
         onRemove: (): void => forgetToast(toastKey, toastId),
-        type: kind === "completion" ? "success" : status === "failed" ? "error" : "warning",
+        type:
+          kind === "completion" || kind === "limit_reset"
+            ? "success"
+            : status === "failed"
+              ? "error"
+              : "warning",
         title,
         description: thread.title,
         data: {
           hideCopyButton: true,
           leadingIcon:
-            kind === "completion" ? (
+            kind === "completion" || kind === "limit_reset" ? (
               <CircleCheckIcon aria-hidden className="size-4 text-success-foreground" />
             ) : status === "approval" ? (
               <ShieldQuestionIcon aria-hidden className="size-4 text-warning-foreground" />
@@ -215,7 +260,7 @@ export function startThreadNotifications(
         tag: threadNotificationTag(environmentId, thread.id),
         silent: true,
         // Windows drops clicks after a toast moves into Notification Center.
-        requireInteraction: kind === "completion" && isWindowsPlatform(navigator.platform),
+        requireInteraction: kind !== "input" && isWindowsPlatform(navigator.platform),
       });
       trackNotification(environmentId, thread.id, notification);
       notification.addEventListener("click", () => {
@@ -302,6 +347,7 @@ export function startThreadNotifications(
     }
     entry.reconnecting = false;
     entry.previous = next;
+    syncResetReminders(environmentId, entry);
     entry.gate.retain(new Set(next.keys()));
     const now = Date.now();
     for (const [prior, state] of changed) {
@@ -352,6 +398,7 @@ export function startThreadNotifications(
       reobserve,
     );
     entry.unsubscribe = () => {
+      clearResetReminders((key) => parseThreadKey(key).environmentId === environmentId);
       unsubscribeShell();
       unsubscribeRequests();
       unsubscribeDelegated();

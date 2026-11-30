@@ -3,7 +3,39 @@ import {
   type ThreadSnoozeShell,
 } from "@t3tools/client-runtime/state/thread-settled";
 
-export type ThreadNotificationKind = "input" | "completion";
+export type ThreadNotificationKind = "input" | "completion" | "limit_reset";
+
+export interface LimitResetCandidate {
+  readonly lastErrorClass?: string | null | undefined;
+  readonly latestRunId: string | null;
+  readonly usageLimitResetAt?: string | null | undefined;
+  readonly limitRecovery?:
+    | { readonly runId: string; readonly resetAt: string; readonly autoResume: boolean }
+    | null
+    | undefined;
+}
+
+/**
+ * When to tell the user a usage limit has reset, so they can continue the thread themselves. None
+ * for a thread that will resume on its own, or whose reset is already past when first seen.
+ */
+export function limitResetReminder(
+  thread: LimitResetCandidate,
+  nowMs: number,
+): { readonly identity: string; readonly at: number } | null {
+  if (thread.lastErrorClass !== "usage_limit" || !thread.latestRunId || !thread.usageLimitResetAt)
+    return null;
+  const at = Date.parse(thread.usageLimitResetAt);
+  if (!Number.isFinite(at) || at <= nowMs) return null;
+  const recovery = thread.limitRecovery;
+  if (
+    recovery?.autoResume === true &&
+    recovery.runId === thread.latestRunId &&
+    recovery.resetAt === thread.usageLimitResetAt
+  )
+    return null;
+  return { identity: `${thread.latestRunId}:${thread.usageLimitResetAt}`, at };
+}
 
 export interface ThreadNotificationObservation {
   /** Status and request key, or status and run without a request, while the thread needs attention. */

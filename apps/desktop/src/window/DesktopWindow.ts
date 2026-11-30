@@ -24,6 +24,7 @@ import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 import * as DesktopPrimaryPaste from "../app/DesktopPrimaryPaste.ts";
 import { makeComponentLogger } from "../app/DesktopObservability.ts";
 import * as DesktopState from "../app/DesktopState.ts";
+import { hideToTray } from "./DesktopTray.ts";
 import * as ElectronMenu from "../electron/ElectronMenu.ts";
 import { getDesktopOrigin, getDesktopUrl } from "../electron/ElectronProtocol.ts";
 import * as ElectronShell from "../electron/ElectronShell.ts";
@@ -881,8 +882,18 @@ export const make = Effect.gen(function* () {
     window.on("move", scheduleBoundsPersist);
     window.on("maximize", scheduleBoundsPersist);
     window.on("unmaximize", scheduleBoundsPersist);
-    window.on("close", () => {
+    window.on("close", (event) => {
       runFork(flushBoundsPersist);
+      if (environment.platform !== "win32" || !("icon" in iconOption)) return;
+      if (Ref.getUnsafe(desktopState.quitting)) return;
+      event.preventDefault();
+      hideToTray({
+        window,
+        icon: iconOption.icon,
+        name: environment.displayName,
+        onOpen: () => runFork(revealOrCreateMain.pipe(Effect.ignore)),
+        onQuit: () => runFork(electronApp.quit),
+      });
     });
 
     if (environment.platform === "darwin") {

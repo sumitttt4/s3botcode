@@ -39,6 +39,12 @@ branch `ccr-3df6d420-sff8be`.
 
 - **Unsigned installer.** Windows SmartScreen warns on first run.
 - **No auto-update.** New builds are installed by hand.
+- **Closing the window keeps S3botcode running** in the Windows notification area (tray), so bots
+  and routines carry on; choose Quit from the tray icon to stop it. The PC is kept awake only while
+  a bot or agent is working, so a routine due while the PC sleeps runs once it wakes.
+- **Usage limits.** When a thread hits a provider's usage limit, S3botcode notifies you when the
+  limit resets so you can continue. It continues on its own only if you turn on auto-resume for that
+  thread, or in Settings → Usage limits.
 - **Recorded playbooks replay step by step with you watching.** They are not a reliable unattended
   replayer: a page that changes its layout can break a step, and sign-in, two-factor and payment
   steps are left for you to do by hand. Typed values are never stored; you give them at each replay.
