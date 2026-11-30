@@ -40,7 +40,7 @@ The rules live in one place, `packages/shared/src/r3/providerTerms.ts`; change i
 
 - The model picker shows, under each provider's models, whether its terms allow it here (allowed, API key only, not allowed, not confirmed) and whether routines run on it. OpenCode adds that some free models keep data or train on it.
 - Claude Code on a Free, Pro, Max or Ultra plan, and Antigravity with a Google account, show a warning in the thread that quotes the provider's terms, with "Use an API key" and "I understand, continue". Accepting hides it for that provider and sign-in on that environment.
-- A schedule or webhook only runs on a provider whose terms confirm unattended use; today that is only the built-in Replay test provider. Any other run is not started and the routine shows "Not run: …". Nothing else is used in its place. The bot's Schedules tab says so in advance. "Run now", started by a person, is treated as interactive.
+- A schedule or webhook only runs on a provider whose terms confirm unattended use; today that is only the built-in Replay test provider. Any other run is not started and the routine shows "Not run: …". Nothing else is used in its place. The bot's Routines tab says so in advance. "Run now", started by a person, is treated as interactive.
 
 ## Owner's decision (2026-11-29)
 

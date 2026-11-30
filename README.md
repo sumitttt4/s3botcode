@@ -2,27 +2,38 @@
 
 > Working name. The product is not named yet; the name lives in `packages/shared/src/branding.ts`.
 
-A Windows desktop app where coding agents and bots live together: the T3 Code coding workspace (threads, projects, diffs, terminal, subagents) with a bots layer built in (named bots with their own instructions, memory, projects, playbooks and routines).
+A Windows desktop app where coding agents and bots live together. It is the T3 Code coding
+workspace (threads, projects, diffs, terminal, subagents) with a bots layer built in: named bots,
+each with its own instructions, memory, projects, playbooks and routines. Bots start coding threads,
+hand work to each other, and ask before acting.
 
-An unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or maintained by T3 Tools, Inc. The bots layer comes from R3 Code by rohit3a. See [NOTICE.md](NOTICE.md).
+An unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or maintained
+by T3 Tools, Inc. The bots layer comes from R3 Code by rohit3a. See [NOTICE.md](NOTICE.md).
 
-## Status
+## What's in it
 
-Early work in progress. Windows x64 is the first target. The installer is **unsigned**, so Windows SmartScreen will warn when you run it ("Windows protected your PC" → More info → Run anyway). There is no auto-update: download new builds from this repository's releases.
+- **Bots.** Create one yourself, or describe it and let Hatch, the built-in bot designer, draft it
+  for your approval. Each bot has a role, a memory folder, assigned projects, a model and a pixel
+  face.
+- **Routines.** Run a bot on an interval, at a set time, once, or from a webhook (see the provider
+  terms below).
+- **Playbooks.** Written steps, or recorded once in the bot's browser ("Show me") and replayed step
+  by step with you watching. Typed values are never saved; you give them at each replay.
+- **Handoffs.** A bot can hand work to another; the work opens as a thread nested under the first.
+- **Asks before acting.** New threads start in "ask before acting" mode.
+- **Look.** Ink on paper in light mode, pure black in dark mode, and an optional still background
+  (Paper, Dither, Dots or Grain) under Settings → Appearance → Background.
 
-## Build on Windows
+## Install on Windows
 
-Requirements: Windows 10/11 x64, Node.js 26.13.1, pnpm 12.14.0, Git.
+Windows 10 or 11, x64.
 
-```powershell
-pnpm install
-pnpm typecheck
-node scripts/product/windows-build-and-smoke.ts --version 0.1.0 --output-dir release-win
-```
-
-The last command builds the NSIS installer into `release-win/` and then installs it silently, launches it with a throwaway profile, checks its install folder, uninstall entry, port, data folder and terminal (ConPTY), quits and uninstalls it. The same steps run in CI on a Windows runner (`.github/workflows/product-windows.yml`).
-
-## Runs beside T3 Code and R3 Code
+1. Download the installer (`.exe`) from this repository's GitHub Actions run of
+   **Windows build** (artifact `ProductName-windows-x64`), or from its releases once there are any.
+2. Run it. The installer is **unsigned**, so Windows SmartScreen warns: choose **More info → Run
+   anyway**.
+3. It installs for your user only, into `%LOCALAPPDATA%\Programs\productname`, and keeps its data in
+   `%USERPROFILE%\.productname`. It runs beside T3 Code and R3 Code without touching them:
 
 |                               | This app                              | T3 Code     | R3 Code      |
 | ----------------------------- | ------------------------------------- | ----------- | ------------ |
@@ -31,10 +42,53 @@ The last command builds the NSIS installer into `release-win/` and then installs
 | Install folder (Windows)      | `%LOCALAPPDATA%\Programs\productname` | `…\t3code`  | `…\r3code`   |
 | URL scheme                    | `productname://`                      | `t3code://` | `r3code://`  |
 
-## Providers
+There is no auto-update. Uninstall from Windows Settings → Apps; your data folder is kept.
 
-The app drives agent CLIs that are installed and signed in on your computer, the way T3 Code does. It never reads, stores or forwards a provider's login token. Provider setup guides: [docs/user/install.md](docs/user/install.md).
+## Set up a provider
 
-## License
+The app drives coding-agent CLIs that are installed and signed in on your computer, the way T3 Code
+does. It never reads, stores or forwards a provider's login token. Install and sign in to at least
+one, then open Settings → Providers:
 
-Source code: MIT ([LICENSE](LICENSE)), with upstream copyright notices kept. Names and branding of T3 Code belong to T3 Tools, Inc. ([TRADEMARK.md](TRADEMARK.md)).
+- Claude Code: [docs/user/providers-claude.md](docs/user/providers-claude.md)
+- Codex: [docs/user/providers-codex.md](docs/user/providers-codex.md)
+- Antigravity: [docs/user/providers-antigravity.md](docs/user/providers-antigravity.md)
+- OpenCode, including its free models: [docs/user/providers-opencode.md](docs/user/providers-opencode.md)
+
+**Provider terms.** Each provider's terms decide how it may be used from this app. The model picker
+says what they allow. In short: Claude Code on a Free, Pro, Max or Ultra plan and Antigravity with a
+Google account are not allowed in other apps by their providers (the app warns and lets you choose);
+routines and webhooks run only on providers whose terms confirm unattended use, which today is none
+of the real ones. An API key avoids most of this. Details and quotes:
+[docs/product/PROVIDER_TERMS.md](docs/product/PROVIDER_TERMS.md).
+
+Usage and subscription limits show what each provider reports (Usage in the sidebar, or
+`/usage-limits` in a thread): [docs/user/usage.md](docs/user/usage.md).
+
+## Known limits
+
+Read [docs/product/KNOWN_LIMITS.md](docs/product/KNOWN_LIMITS.md) before relying on it. The short
+version: early work; Windows x64 only; tested with a built-in recorded test provider, not with a
+real AI provider; unsigned; no auto-update; some T3 Code text and links remain.
+
+## Build from source
+
+Requirements: Node.js 26.13.1, pnpm 12.14.0, Git. On Windows:
+
+```powershell
+pnpm install
+pnpm typecheck
+node scripts/product/windows-build-and-smoke.ts --version 0.1.0 --output-dir release-win
+```
+
+The last command builds the NSIS installer into `release-win/`, then installs it silently, launches
+it with a throwaway profile, checks it, quits and uninstalls it. The same steps run in CI on a Windows
+runner (`.github/workflows/product-windows.yml`).
+
+## Licence and attribution
+
+Source code: MIT ([LICENSE](LICENSE)), with every upstream copyright notice kept. Based on T3 Code
+(Copyright T3 Tools Inc.) and R3 Code's bots layer (rohit3a). The names and branding of T3 Code
+belong to T3 Tools, Inc. ([TRADEMARK.md](TRADEMARK.md)); this app does not use them as its name.
+Third-party notices, including Manrope (SIL OFL 1.1) and Paper Shaders (Apache 2.0), are in
+[NOTICE.md](NOTICE.md) and [third-party-licenses](third-party-licenses).
