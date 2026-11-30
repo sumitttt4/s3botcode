@@ -1,58 +1,71 @@
-"""Draws the placeholder app icon: a monogram coin (accent circle, geometric "P").
+"""Draws the app icon: the S3botcode pixel bot, in light ink on a black rounded square.
 
-Original artwork, drawn from shapes in code (no font, no third-party art). Replace assets/product/
-with the real icon once the product is named. Run: python3 scripts/product/make-placeholder-icons.py
+Original artwork, drawn from a 9x9 grid in code (no font, no third-party art). The same figure is
+the splash mark in apps/web/index.html. Run: python3 scripts/product/make-placeholder-icons.py
 """
 import os
 from PIL import Image, ImageDraw
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "product")
-ACCENT = (16, 132, 254, 255)  # #1084fe
-INK = (245, 245, 245, 255)
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
+OUTS = [os.path.join(ROOT, "assets", "product"), os.path.join(ROOT, "apps", "web", "public")]
+BACKGROUND = (0, 0, 0, 255)
+INK = (242, 242, 240, 255)  # #f2f2f0, the dark theme's text
+
+MARK = [
+    "....#....",
+    "....#....",
+    "..#####..",
+    ".##.#.##.",
+    ".#######.",
+    ".#######.",
+    "..#####..",
+    "..#####..",
+    ".........",
+]
 
 
-def coin(size: int) -> Image.Image:
-    s = 4  # supersample for smooth edges
-    n = size * s
-    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    pad = round(n * 0.06)
-    d.ellipse([pad, pad, n - pad, n - pad], fill=ACCENT)
-    # Geometric P: a stem plus a bowl ring.
-    stem_w = n * 0.12
-    x0, top, bottom = n * 0.36, n * 0.26, n * 0.74
-    d.rounded_rectangle([x0, top, x0 + stem_w, bottom], radius=stem_w / 2, fill=INK)
-    bowl_h = n * 0.30
-    bx0, by0, bx1, by1 = x0, top, n * 0.70, top + bowl_h
-    d.rounded_rectangle([bx0, by0, bx1, by1], radius=bowl_h / 2, fill=INK)
-    inset = stem_w
-    d.rounded_rectangle(
-        [bx0 + inset, by0 + inset, bx1 - inset, by1 - inset],
-        radius=(bowl_h - 2 * inset) / 2,
-        fill=ACCENT,
+def icon(size: int) -> Image.Image:
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    # The rounded square, supersampled for smooth corners.
+    s = 4
+    plate = Image.new("RGBA", (size * s, size * s), (0, 0, 0, 0))
+    ImageDraw.Draw(plate).rounded_rectangle(
+        [0, 0, size * s - 1, size * s - 1], radius=size * s * 0.22, fill=BACKGROUND
     )
-    d.rectangle([x0 + stem_w * 0.5, by0 + inset, x0 + stem_w, by1 - inset], fill=INK)
-    return img.resize((size, size), Image.LANCZOS)
+    img.alpha_composite(plate.resize((size, size), Image.LANCZOS))
+    # Whole-pixel cells keep the figure crisp at every size.
+    cell = max(1, int(size * 0.66 / len(MARK)))
+    figure = cell * len(MARK)
+    x0 = (size - figure) // 2
+    y0 = (size - figure) // 2 + cell // 2
+    draw = ImageDraw.Draw(img)
+    for y, row in enumerate(MARK):
+        for x, filled in enumerate(row):
+            if filled == "#":
+                left, top = x0 + x * cell, y0 + y * cell
+                draw.rectangle([left, top, left + cell - 1, top + cell - 1], fill=INK)
+    return img
 
 
 def main() -> None:
-    os.makedirs(OUT, exist_ok=True)
-    big = coin(1024)
-    big.save(os.path.join(OUT, "icon.png"))
-    for px, name in [
-        (16, "favicon-16x16.png"),
-        (32, "favicon-32x32.png"),
-        (180, "apple-touch-icon.png"),
-        (192, "icon-192x192.png"),
-        (256, "icon-256x256.png"),
-        (512, "icon-512x512.png"),
-    ]:
-        coin(px).save(os.path.join(OUT, name))
-    coin(256).save(
-        os.path.join(OUT, "favicon.ico"),
-        sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)],
-    )
-    big.save(os.path.join(OUT, "icon.icns"))
+    for out in OUTS:
+        os.makedirs(out, exist_ok=True)
+        for px, name in [
+            (16, "favicon-16x16.png"),
+            (32, "favicon-32x32.png"),
+            (180, "apple-touch-icon.png"),
+            (192, "icon-192x192.png"),
+            (512, "icon-512x512.png"),
+        ]:
+            icon(px).save(os.path.join(out, name))
+        icon(256).save(
+            os.path.join(out, "favicon.ico"),
+            sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)],
+        )
+    product = OUTS[0]
+    icon(1024).save(os.path.join(product, "icon.png"))
+    icon(256).save(os.path.join(product, "icon-256x256.png"))
+    icon(1024).save(os.path.join(product, "icon.icns"))
 
 
 if __name__ == "__main__":

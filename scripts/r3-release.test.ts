@@ -39,18 +39,18 @@ describe("R3 release plan", () => {
     assert.isBelow(compareSemverVersions(nightly.version, stable.version), 0);
     assert.isBelow(compareSemverVersions("0.1.14-r3.9", "0.1.14-r3.10"), 0);
     assert.deepEqual(releaseAssetNames(stable), [
-      "ProductName-0.1.14-r3.2-arm64.dmg",
-      "ProductName-0.1.14-r3.2-arm64.zip",
-      "ProductName-0.1.14-r3.2-arm64.zip.blockmap",
+      "S3botcode-0.1.14-r3.2-arm64.dmg",
+      "S3botcode-0.1.14-r3.2-arm64.zip",
+      "S3botcode-0.1.14-r3.2-arm64.zip.blockmap",
       "latest-mac.yml",
     ]);
     // electron-updater replaces an installed AppImage in place only when its name has no version.
     assert.deepEqual(releaseAssetNames(nightly, "linux"), [
-      "ProductName-Nightly-x86_64.AppImage",
+      "S3botcode-Nightly-x86_64.AppImage",
       "nightly-linux.yml",
     ]);
     assert.deepEqual(releaseAssetNames(stable, "linux"), [
-      "ProductName-x86_64.AppImage",
+      "S3botcode-x86_64.AppImage",
       "latest-linux.yml",
     ]);
   });
@@ -123,7 +123,7 @@ describe("R3 release plan", () => {
       for (const plan of [nightly, stable]) {
         const config = yield* linux(plan.version, "r3");
         assert.isNull(config.publish);
-        assert.deepEqual(config.extraMetadata, { name: "productname" });
+        assert.deepEqual(config.extraMetadata, { name: "s3botcode" });
         assert.deepEqual((config.linux as { target: unknown }).target, ["AppImage"]);
         // Without a feed the AppImage keeps its versioned default name.
         assert.isUndefined(config.appImage);

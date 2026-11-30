@@ -40,7 +40,7 @@ type DesktopThemeBridge = Pick<DesktopBridge, "setTheme">;
 
 const STORAGE_KEY = "t3code:theme";
 const MEDIA_QUERY = "(prefers-color-scheme: dark)";
-// ProductName opens in dark mode until the user picks Light or System in Settings > Appearance.
+// S3botcode opens in dark mode until the user picks Light or System in Settings > Appearance.
 const DEFAULT_THEME_SNAPSHOT: ThemeSnapshot = {
   theme: "dark",
   resolvedTheme: "dark",

@@ -5,28 +5,28 @@
  */
 
 /** Shown in window titles, the installer, menus and the UI. */
-export const PRODUCT_NAME = "ProductName";
+export const PRODUCT_NAME = "S3botcode";
 /** Lowercase, no spaces: install folder, executable, URL protocol, cache folder names. */
-export const PRODUCT_SLUG = "productname";
-/** Used as the file-name prefix of built installers, e.g. `ProductName-0.1.0-x64.exe`. */
-export const PRODUCT_ARTIFACT_PREFIX = "ProductName";
+export const PRODUCT_SLUG = "s3botcode";
+/** Used as the file-name prefix of built installers, e.g. `S3botcode-0.1.0-x64.exe`. */
+export const PRODUCT_ARTIFACT_PREFIX = "S3botcode";
 /** Reverse-DNS application id (Windows AppUserModelID, macOS bundle id, Linux WM class). */
-export const PRODUCT_APP_ID = "app.productname.desktop";
+export const PRODUCT_APP_ID = "app.s3botcode.desktop";
 /**
  * electron-builder's NSIS GUID for PRODUCT_APP_ID (UUID v5 in electron-builder's namespace
  * 50e065bc-3134-11e6-9bab-38c9862bdaf3). Pinned so the uninstall key never collides with
  * T3 Code's or R3 Code's. Recompute when PRODUCT_APP_ID changes.
  */
-export const PRODUCT_WINDOWS_NSIS_GUID = "7b9b35e9-8920-51a1-bdf5-eba6cea11281";
+export const PRODUCT_WINDOWS_NSIS_GUID = "996bd044-7070-518c-8736-6060e1e35f34";
 /** Data folder under the user's home directory, separate from `~/.t3` and `~/.r3-code`. */
-export const PRODUCT_HOME_DIR_NAME = ".productname";
+export const PRODUCT_HOME_DIR_NAME = ".s3botcode";
 /**
  * Where the desktop backend's free-port scan starts. T3 Code uses 3773 and R3 Code 3774, so this
  * app starts at 3775 and never takes the port either of them needs when it next starts.
  */
 export const PRODUCT_DESKTOP_BACKEND_PORT = 3775;
 /** Shown as the maintainer of Linux packages and the publisher of Windows installers. */
-export const PRODUCT_PUBLISHER = "ProductName contributors";
+export const PRODUCT_PUBLISHER = "S3botcode contributors";
 /** Project homepage. */
 export const PRODUCT_HOMEPAGE = "https://github.com/sumitttt4/codebot";
 /** Where users fetch new builds by hand. There is no auto-update feed. */

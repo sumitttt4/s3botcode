@@ -296,21 +296,21 @@ it.effect("uses the active app flavor name in connected app hints and setup reci
     vi.stubEnv("T3CODE_APP_FLAVOR", "r3");
     const r3Catalog = yield* service.listCatalog();
     const r3Serialized = JSON.stringify(r3Catalog);
-    expect(r3Serialized).toContain("ProductName");
+    expect(r3Serialized).toContain("S3botcode");
     expect(r3Serialized).not.toContain("T3 Code");
     const r3Disconnected = yield* service.configureApp({
       appId: "custom-flavor-tool",
       mcpUrl: "http://127.0.0.1:8787/mcp",
     });
-    expect(r3Disconnected.description).toContain("ProductName");
-    expect(r3Disconnected.setup?.summary).toContain("ProductName");
+    expect(r3Disconnected.description).toContain("S3botcode");
+    expect(r3Disconnected.setup?.summary).toContain("S3botcode");
     const r3Cleared = yield* service.configureApp({ appId: "custom-flavor-tool", clear: true });
-    expect(r3Cleared.description).toContain("ProductName");
-    expect(r3Cleared.setup?.summary).toContain("ProductName");
+    expect(r3Cleared.description).toContain("S3botcode");
+    expect(r3Cleared.setup?.summary).toContain("S3botcode");
 
     vi.stubEnv("T3CODE_APP_FLAVOR", "standard");
     const standardCatalog = yield* service.listCatalog();
     expect(JSON.stringify(standardCatalog)).toContain("T3 Code");
-    expect(JSON.stringify(standardCatalog)).not.toContain("ProductName");
+    expect(JSON.stringify(standardCatalog)).not.toContain("S3botcode");
   }).pipe(Effect.provide(layerForSettings(DISCOVERED_MCP_SETTINGS))),
 );

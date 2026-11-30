@@ -335,7 +335,7 @@ describe("readManagedPolicy", () => {
           "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
         );
         const value = (name: string) => version?.values.find((entry) => entry.name === name);
-        const product = value("ProductName");
+        const product = value("S3botcode");
         assert.match(product?.type === "REG_SZ" ? product.data : "", /Windows/);
         assert.equal(value("CurrentMajorVersionNumber")?.type, "REG_DWORD");
         assert.isUndefined(yield* registry.readMachineKey("SOFTWARE\\T3CodeNoSuchKey"));

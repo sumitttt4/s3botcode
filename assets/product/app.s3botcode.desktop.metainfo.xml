@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>app.productname.desktop</id>
-  <name>ProductName</name>
+  <id>app.s3botcode.desktop</id>
+  <name>S3botcode</name>
   <summary>Desktop workspace for coding agents and bots</summary>
   <metadata_license>MIT</metadata_license>
   <project_license>MIT</project_license>
   <description>
     <p>An unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or maintained by T3 Tools, Inc.</p>
   </description>
-  <launchable type="desktop-id">app.productname.desktop.desktop</launchable>
+  <launchable type="desktop-id">app.s3botcode.desktop.desktop</launchable>
   <provides>
-    <binary>productname</binary>
+    <binary>s3botcode</binary>
   </provides>
 </component>

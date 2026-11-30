@@ -1,5 +1,5 @@
 /**
- * ProductName's own bot faces: a small symmetric pixel figure drawn from a seed. The shapes are
+ * S3botcode's own bot faces: a small symmetric pixel figure drawn from a seed. The shapes are
  * generated, not drawn by hand, so every bot gets its own and none is copied from anywhere.
  */
 export const PIXEL_BOT_SIZE = 9;

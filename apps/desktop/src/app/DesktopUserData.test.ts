@@ -43,8 +43,8 @@ it.effect.each(["t3code", "T3 Code (Alpha)"])(
 );
 
 it.effect.each([
-  { isDevelopment: false, expected: "productname" },
-  { isDevelopment: true, expected: "productname-dev" },
+  { isDevelopment: false, expected: "s3botcode" },
+  { isDevelopment: true, expected: "s3botcode-dev" },
 ])("isolates the R3 Code userData profile as $expected", ({ isDevelopment, expected }) =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;

@@ -39,8 +39,6 @@ branch `ccr-3df6d420-sff8be`.
 
 - **Unsigned installer.** Windows SmartScreen warns on first run.
 - **No auto-update.** New builds are installed by hand.
-- **Name not chosen.** The app is called "ProductName" everywhere; the name lives in
-  `packages/shared/src/branding.ts`.
 - **Recorded playbooks replay step by step with you watching.** They are not a reliable unattended
   replayer: a page that changes its layout can break a step, and sign-in, two-factor and payment
   steps are left for you to do by hand. Typed values are never stored; you give them at each replay.
@@ -51,7 +49,7 @@ branch `ccr-3df6d420-sff8be`.
 ## Leftovers from T3 Code
 
 - The command-line tool is still named `t3`, and its data and settings keys still use `t3code`
-  names. Server, CLI and log text say ProductName.
+  names. Server, CLI and log text say S3botcode.
 - SSH remote and the CLI download `t3` from this app's own releases page, which has no command-line
   releases yet, so setting up a remote machine over SSH fails until one is published. It never
   downloads T3 Code's in its place.

@@ -90,8 +90,8 @@ describe("DesktopEnvironment", () => {
       );
 
       assert.equal(environment.appFlavor, "r3");
-      assert.equal(environment.baseDir, path.join(home, ".productname"));
-      assert.equal(environment.stateDir, path.join(home, ".productname", "userdata"));
+      assert.equal(environment.baseDir, path.join(home, ".s3botcode"));
+      assert.equal(environment.stateDir, path.join(home, ".s3botcode", "userdata"));
       assert.isFalse(yield* fs.exists(environment.stateDir));
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );

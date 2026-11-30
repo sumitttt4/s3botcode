@@ -24,9 +24,9 @@ it.each([
   },
   {
     flavor: "r3" as const,
-    expectedBase: "/home/alice/.productname",
-    expectedDevState: "/home/alice/.productname/dev",
-    expectedProdState: "/home/alice/.productname/userdata",
+    expectedBase: "/home/alice/.s3botcode",
+    expectedDevState: "/home/alice/.s3botcode/dev",
+    expectedProdState: "/home/alice/.s3botcode/userdata",
   },
 ])(
   "resolves isolated state paths for flavor $flavor",
@@ -79,7 +79,7 @@ it.each(["/home/alice/.t3", "/home/alice/.t3/"])(
         t3Home: Option.some(inherited),
         appFlavor,
       });
-    assert.equal(resolve("r3"), "/home/alice/.productname");
+    assert.equal(resolve("r3"), "/home/alice/.s3botcode");
     assert.equal(resolve("standard"), inherited);
   },
 );
@@ -103,7 +103,7 @@ it.each(["/home/alice/.r3-code", "/home/alice/.r3-code/", "/home/alice/.t3"])(
         t3Home: Option.some(inherited),
         appFlavor: "r3",
       }),
-      "/home/alice/.productname",
+      "/home/alice/.s3botcode",
     );
   },
 );

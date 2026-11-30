@@ -1,6 +1,4 @@
-# ProductName
-
-> Working name. The product is not named yet; the name lives in `packages/shared/src/branding.ts`.
+# S3botcode
 
 A Windows desktop app where coding agents and bots live together. It is the T3 Code coding
 workspace (threads, projects, diffs, terminal, subagents) with a bots layer built in: named bots,
@@ -29,18 +27,18 @@ by T3 Tools, Inc. The bots layer comes from R3 Code by rohit3a. See [NOTICE.md](
 Windows 10 or 11, x64.
 
 1. Download the installer (`.exe`) from this repository's GitHub Actions run of
-   **Windows build** (artifact `ProductName-windows-x64`), or from its releases once there are any.
+   **Windows build** (artifact `S3botcode-windows-x64`), or from its releases once there are any.
 2. Run it. The installer is **unsigned**, so Windows SmartScreen warns: choose **More info → Run
    anyway**.
-3. It installs for your user only, into `%LOCALAPPDATA%\Programs\productname`, and keeps its data in
-   `%USERPROFILE%\.productname`. It runs beside T3 Code and R3 Code without touching them:
+3. It installs for your user only, into `%LOCALAPPDATA%\Programs\s3botcode`, and keeps its data in
+   `%USERPROFILE%\.s3botcode`. It runs beside T3 Code and R3 Code without touching them:
 
-|                               | This app                              | T3 Code     | R3 Code      |
-| ----------------------------- | ------------------------------------- | ----------- | ------------ |
-| Data folder                   | `~/.productname`                      | `~/.t3`     | `~/.r3-code` |
-| Backend port (scan starts at) | 3775                                  | 3773        | 3774         |
-| Install folder (Windows)      | `%LOCALAPPDATA%\Programs\productname` | `…\t3code`  | `…\r3code`   |
-| URL scheme                    | `productname://`                      | `t3code://` | `r3code://`  |
+|                               | This app                            | T3 Code     | R3 Code      |
+| ----------------------------- | ----------------------------------- | ----------- | ------------ |
+| Data folder                   | `~/.s3botcode`                      | `~/.t3`     | `~/.r3-code` |
+| Backend port (scan starts at) | 3775                                | 3773        | 3774         |
+| Install folder (Windows)      | `%LOCALAPPDATA%\Programs\s3botcode` | `…\t3code`  | `…\r3code`   |
+| URL scheme                    | `s3botcode://`                      | `t3code://` | `r3code://`  |
 
 There is no auto-update. Uninstall from Windows Settings → Apps; your data folder is kept.
 
@@ -69,7 +67,7 @@ Usage and subscription limits show what each provider reports (Usage in the side
 
 This app sends no usage data or crash reports, to us, to T3 Tools or to anyone else; product
 analytics are switched off in the build. Your chats, bots and settings stay in your data folder
-(`~/.productname`). What you send in a thread goes to the AI provider that thread uses, under that
+(`~/.s3botcode`). What you send in a thread goes to the AI provider that thread uses, under that
 provider's own terms. Recorded browser playbooks keep no typed values.
 
 ## Known limits

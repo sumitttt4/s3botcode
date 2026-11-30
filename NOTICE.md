@@ -1,6 +1,6 @@
 # Notice
 
-ProductName (placeholder name) is an unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or maintained by T3 Tools, Inc.
+S3botcode is an unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or maintained by T3 Tools, Inc.
 
 ## Upstream sources
 
@@ -21,7 +21,7 @@ The visual direction draws on ideas from public screenshots of DuskBot (https://
 
 ## App icon
 
-The placeholder icon in `assets/product/` is original artwork drawn from shapes in code by `scripts/product/make-placeholder-icons.py`.
+The app icon in `assets/product/` (a pixel bot on a black square) is original artwork drawn from a grid in code by `scripts/product/make-placeholder-icons.py`.
 
 ## Backgrounds and bot faces
 

@@ -230,17 +230,17 @@ describe("DesktopAppIdentity", () => {
         yield* identity.configure;
 
         assert.equal(environment.appFlavor, "r3");
-        assert.equal(environment.appProtocol, "productname");
-        assert.equal(environment.baseDir, "/Users/alice/.productname");
-        assert.equal(environment.stateDir, "/Users/alice/.productname/userdata");
-        assert.equal(environment.displayName, "ProductName (Beta)");
-        assert.equal(environment.appUserModelId, "app.productname.desktop");
+        assert.equal(environment.appProtocol, "s3botcode");
+        assert.equal(environment.baseDir, "/Users/alice/.s3botcode");
+        assert.equal(environment.stateDir, "/Users/alice/.s3botcode/userdata");
+        assert.equal(environment.displayName, "S3botcode (Beta)");
+        assert.equal(environment.appUserModelId, "app.s3botcode.desktop");
         assert.equal(
           yield* identity.resolveUserDataPath,
-          "/Users/alice/Library/Application Support/productname",
+          "/Users/alice/Library/Application Support/s3botcode",
         );
-        assert.equal(calls.setName[0], "ProductName Beta");
-        assert.equal(calls.setAboutPanelOptions[0]?.applicationName, "ProductName (Beta)");
+        assert.equal(calls.setName[0], "S3botcode Beta");
+        assert.equal(calls.setAboutPanelOptions[0]?.applicationName, "S3botcode (Beta)");
       }),
       {
         calls,
@@ -255,12 +255,12 @@ describe("DesktopAppIdentity", () => {
         const environment = yield* DesktopEnvironment.DesktopEnvironment;
         const identity = yield* DesktopAppIdentity.DesktopAppIdentity;
 
-        assert.equal(environment.appProtocol, "productname");
-        assert.equal(environment.stateDir, "/Users/alice/.productname/dev");
-        assert.equal(environment.appUserModelId, "app.productname.desktop.dev");
+        assert.equal(environment.appProtocol, "s3botcode");
+        assert.equal(environment.stateDir, "/Users/alice/.s3botcode/dev");
+        assert.equal(environment.appUserModelId, "app.s3botcode.desktop.dev");
         assert.equal(
           yield* identity.resolveUserDataPath,
-          "/Users/alice/Library/Application Support/productname-dev",
+          "/Users/alice/Library/Application Support/s3botcode-dev",
         );
       }),
       {
@@ -286,8 +286,8 @@ describe("DesktopAppIdentity", () => {
         const environment = yield* DesktopEnvironment.DesktopEnvironment;
 
         assert.equal(environment.appFlavor, "r3");
-        assert.equal(environment.appProtocol, "productname");
-        assert.equal(environment.baseDir, "/Users/alice/.productname");
+        assert.equal(environment.appProtocol, "s3botcode");
+        assert.equal(environment.baseDir, "/Users/alice/.s3botcode");
       }).pipe(
         Effect.ensuring(
           Effect.sync(() => {

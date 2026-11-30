@@ -581,12 +581,12 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         undefined,
       );
 
-      assert.equal(r3.productName, "ProductName");
-      assert.equal(r3.appId, "app.productname.desktop");
-      assert.equal(r3.artifactName, "ProductName-${version}-${arch}.${ext}");
+      assert.equal(r3.productName, "S3botcode");
+      assert.equal(r3.appId, "app.s3botcode.desktop");
+      assert.equal(r3.artifactName, "S3botcode-${version}-${arch}.${ext}");
       assert.isNull(r3.publish);
       assert.deepStrictEqual((r3.mac as { protocols: unknown[] }).protocols, [
-        { name: "ProductName", schemes: ["productname"] },
+        { name: "S3botcode", schemes: ["s3botcode"] },
       ]);
       assert.notProperty(
         (r3.mac as { extendInfo: Record<string, unknown> }).extendInfo,

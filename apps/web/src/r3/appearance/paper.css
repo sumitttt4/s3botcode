@@ -1,4 +1,4 @@
-/* ProductName's own look: ink on warm paper, and ink on pure black. It overrides only the stock
+/* S3botcode's own look: ink on warm paper, and ink on pure black. It overrides only the stock
    tokens, so a built-in or custom theme picked in Settings still wins (it sets inline values). */
 :root {
   --background: #f6f3ec;

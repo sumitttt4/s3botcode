@@ -19,7 +19,7 @@ export function useProviderTermsNotice(
 ) {
   const route = provider === null ? null : providerTermsRoute(provider);
   const [accepted, setAccepted] = useLocalStorage(
-    `productname:provider-terms-accepted:${environmentId}:${route?.key ?? "none"}`,
+    `s3botcode:provider-terms-accepted:${environmentId}:${route?.key ?? "none"}`,
     false,
     Schema.Boolean,
   );

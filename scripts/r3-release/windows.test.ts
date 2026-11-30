@@ -39,10 +39,7 @@ const windowsConfig = (flavor: "r3" | "standard", version = plan.version) =>
 
 describe("R3 Windows installer identity", () => {
   it("pins the GUIDs electron-builder derives from each app's id", () => {
-    assert.equal(
-      uuidV5("app.productname.desktop", ELECTRON_BUILDER_NAMESPACE),
-      R3_WINDOWS_NSIS_GUID,
-    );
+    assert.equal(uuidV5("app.s3botcode.desktop", ELECTRON_BUILDER_NAMESPACE), R3_WINDOWS_NSIS_GUID);
     assert.equal(uuidV5("com.t3tools.t3code", ELECTRON_BUILDER_NAMESPACE), T3_WINDOWS_NSIS_GUID);
     assert.notEqual(R3_WINDOWS_NSIS_GUID, T3_WINDOWS_NSIS_GUID);
   });
@@ -50,11 +47,11 @@ describe("R3 Windows installer identity", () => {
   it.effect("installs into its own folder under its own name, with no feed or blockmap", () =>
     Effect.gen(function* () {
       const r3 = yield* windowsConfig("r3");
-      assert.equal(r3.appId, "app.productname.desktop");
-      assert.equal(r3.productName, "ProductName");
-      assert.equal(r3.artifactName, "ProductName-${version}-${arch}.${ext}");
+      assert.equal(r3.appId, "app.s3botcode.desktop");
+      assert.equal(r3.productName, "S3botcode");
+      assert.equal(r3.artifactName, "S3botcode-${version}-${arch}.${ext}");
       // The per-user NSIS folder, `Programs\<name>`, comes from the package name.
-      assert.deepEqual(r3.extraMetadata, { name: "productname" });
+      assert.deepEqual(r3.extraMetadata, { name: "s3botcode" });
       assert.deepEqual(r3.nsis, {
         include: "apps/desktop/resources/installer.nsh",
         guid: R3_WINDOWS_NSIS_GUID,
@@ -74,7 +71,7 @@ describe("R3 Windows installer identity", () => {
 
   it("accepts only the planned installer, without a feed or blockmap", () => {
     const installer = plan.windowsInstaller;
-    assert.equal(installer, "ProductName-0.1.14-nightly.20261127.5359.r3.1-x64.exe");
+    assert.equal(installer, "S3botcode-0.1.14-nightly.20261127.5359.r3.1-x64.exe");
     assert.isUndefined(
       windowsOutputProblem([installer, "builder-debug.yml", "builder-effective-config.yaml"], plan),
     );
@@ -94,9 +91,9 @@ describe("R3 Windows installer identity", () => {
   it("finds the uninstaller an NSIS uninstall entry runs", () => {
     assert.equal(
       uninstallerPath(
-        '"C:\\Users\\a\\AppData\\Local\\Programs\\r3code\\Uninstall ProductName.exe" /currentuser',
+        '"C:\\Users\\a\\AppData\\Local\\Programs\\r3code\\Uninstall S3botcode.exe" /currentuser',
       ),
-      "C:\\Users\\a\\AppData\\Local\\Programs\\r3code\\Uninstall ProductName.exe",
+      "C:\\Users\\a\\AppData\\Local\\Programs\\r3code\\Uninstall S3botcode.exe",
     );
     assert.isUndefined(uninstallerPath("C:\\unquoted.exe"));
   });

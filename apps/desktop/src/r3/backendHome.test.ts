@@ -80,7 +80,7 @@ const primaryStartConfig = (home: string, env: Readonly<Record<string, string | 
 
 describe("R3's backend home", () => {
   it("names the desktop's home whenever one was inherited, and only for R3", () => {
-    const base = "C:\\Users\\Alice\\.productname";
+    const base = "C:\\Users\\Alice\\.s3botcode";
     assert.deepEqual(r3BackendHomeEnv("r3", "C:\\Users\\Alice\\.T3\\", base), {
       T3CODE_HOME: base,
     });
@@ -96,7 +96,7 @@ describe("R3's backend home", () => {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
         const home = yield* fs.makeTempDirectoryScoped({ prefix: "r3-backend-home-" });
-        const own = path.join(home, ".productname");
+        const own = path.join(home, ".s3botcode");
 
         const config = yield* primaryStartConfig(home, {
           T3CODE_APP_FLAVOR: "r3",

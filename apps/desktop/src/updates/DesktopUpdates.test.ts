@@ -172,7 +172,7 @@ describe("DesktopUpdates", () => {
     Effect.gen(function* () {
       for (const [platform, env] of [
         ["darwin", {}],
-        ["linux", { APPIMAGE: "/home/user/Applications/ProductName.AppImage" }],
+        ["linux", { APPIMAGE: "/home/user/Applications/S3botcode.AppImage" }],
       ] as const) {
         const harness = makeHarness({
           platform,
