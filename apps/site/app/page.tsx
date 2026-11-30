@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { AntigravityLogo, ClaudeLogo, OpenAILogo, OpenCodeLogo } from "./Logos";
 import { CrewDemo, HandoffDemo, HatchDemo, MemoryDemo, RoutinesDemo } from "./Demos";
 import { MotionRoot, Reveal, Sequence, Step } from "./Motion";
-import { BotFace, PixelIcon } from "./Pixels";
+import { PixelIcon } from "./Pixels";
 import { Texture, type TextureKind } from "./Texture";
 
 const PROVIDERS = [
