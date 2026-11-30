@@ -7,7 +7,7 @@ A T3 Connect connection passes through four stages:
 3. **The host's tunnel** (`cloudflared`) forwards the request to the host.
 4. **T3 Code on the host** answers.
 
-When a connection fails, open **Settings → Environments**, select the environment, and choose **Details**—the first failed stage identifies the cause below. On the host itself, run `t3 connect status` or check **Settings → Sharing & access**.
+When a connection fails, open **Settings → Environments**, select the environment, and choose **Details**, the first failed stage identifies the cause below. On the host itself, run `t3 connect status` or check **Settings → Sharing & access**.
 
 ## The host's tunnel is offline
 
@@ -71,7 +71,7 @@ Update T3 Code on the host machine ([Updating T3 Code](./updating.md)).
 | `auth_invalid` / `invalid_bearer`                | Run `t3 connect login` (or `t3 connect logout && t3 connect`), then restart the server.                                       |
 | Expired or invalid link proof                    | Sync system clock, update T3 Code, and restart.                                                                               |
 | HTTP 403 (unrecognized)                          | If device approval is on, update the client and approve it; otherwise check proxies/firewalls and save any Cloudflare Ray ID. |
-| HTTP 408, 429, or 5xx                            | Temporary—wait a few minutes for automatic retry.                                                                             |
+| HTTP 408, 429, or 5xx                            | Temporary, wait a few minutes for automatic retry.                                                                            |
 
 After fixing a permanent error, restart the host (`t3 service restart` or restart `t3 serve`). If T3 Code stops when SSH disconnects, see [background-service troubleshooting](./background-service.md#troubleshooting).
 

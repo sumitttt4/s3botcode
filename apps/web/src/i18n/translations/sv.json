@@ -13071,5 +13071,32 @@
   "68fed9eb654435df": "Endast API-nyckel",
   "0eb03cd4d9d39817": "Inloggning inte tillåten här",
   "1f1502feaa0bf110": "Villkor inte bekräftade",
-  "23439109bdfaee3f": "Leverantörsstatus"
+  "23439109bdfaee3f": "Leverantörsstatus",
+  "76f3a010e2798830": [
+    "Ladda ner ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3"
+    },
+    " för den datorn från",
+    " ",
+    {
+      "t": "a",
+      "i": 2,
+      "c": "versionssidan"
+    },
+    "."
+  ],
+  "621cc2dd8b6b4457": [
+    "Den här appen skickar inga användningsdata. Dina prompter går bara till de AI-leverantörer du väljer. Se",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "integritet"
+    },
+    "."
+  ],
+  "a94362c399ead362": "Den här appen skickar inga användningsdata. Dina prompter går bara till de AI-leverantörer du väljer."
 }

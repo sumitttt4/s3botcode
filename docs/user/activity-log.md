@@ -1,6 +1,6 @@
 # Activity log
 
-The activity log shows what an agent is doing during a turn—shell commands, file edits, searches, and tool calls—as expandable summaries in the conversation.
+The activity log shows what an agent is doing during a turn, shell commands, file edits, searches, and tool calls, as expandable summaries in the conversation.
 
 ## Inspect tool calls
 

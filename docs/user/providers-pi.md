@@ -24,7 +24,7 @@ Run your existing [Pi](https://pi.dev) (**0.84.3+**, Node.js **22.19+**) install
 - **Auto-accept edits**: Allows Pi's edit/write tools; asks for commands and extension tools.
 - **Full access**: Allows all tool calls without prompts.
 
-**Auto** is not supported (behaves as Supervised). Changing modes restarts the Pi session and resumes the same conversation. Note that permissions govern Pi tool calls—not an OS sandbox.
+**Auto** is not supported (behaves as Supervised). Changing modes restarts the Pi session and resumes the same conversation. Note that permissions govern Pi tool calls, not an OS sandbox.
 
 ## Troubleshooting
 

@@ -65,6 +65,13 @@ of the real ones. An API key avoids most of this. Details and quotes:
 Usage and subscription limits show what each provider reports (Usage in the sidebar, or
 `/usage-limits` in a thread): [docs/user/usage.md](docs/user/usage.md).
 
+## Privacy
+
+This app sends no usage data or crash reports, to us, to T3 Tools or to anyone else; product
+analytics are switched off in the build. Your chats, bots and settings stay in your data folder
+(`~/.productname`). What you send in a thread goes to the AI provider that thread uses, under that
+provider's own terms. Recorded browser playbooks keep no typed values.
+
 ## Known limits
 
 Read [docs/product/KNOWN_LIMITS.md](docs/product/KNOWN_LIMITS.md) before relying on it. The short

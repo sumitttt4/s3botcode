@@ -13059,5 +13059,32 @@
   "68fed9eb654435df": "Solo clave de API",
   "0eb03cd4d9d39817": "Inicio de sesión no permitido aquí",
   "1f1502feaa0bf110": "Términos no confirmados",
-  "23439109bdfaee3f": "Estado de los proveedores"
+  "23439109bdfaee3f": "Estado de los proveedores",
+  "76f3a010e2798830": [
+    "Descarga ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3"
+    },
+    " para ese equipo desde",
+    " ",
+    {
+      "t": "a",
+      "i": 2,
+      "c": "la página de versiones"
+    },
+    "."
+  ],
+  "621cc2dd8b6b4457": [
+    "Esta app no envía datos de uso. Tus prompts solo van a los proveedores de IA que elijas. Consulta",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "privacidad"
+    },
+    "."
+  ],
+  "a94362c399ead362": "Esta app no envía datos de uso. Tus prompts solo van a los proveedores de IA que elijas."
 }

@@ -5,6 +5,7 @@ import { defineConfig, mergeConfig } from "vite-plus";
 
 import baseConfig from "../../vite.config.ts";
 import { loadRepoEnv } from "../../scripts/lib/public-config.ts";
+import { productNamePlugin } from "../../scripts/lib/product-name-plugin.ts";
 import { resolveTaggedSourceVersion } from "../../scripts/lib/tagged-source-version.ts";
 import rootPackageJson from "../../package.json" with { type: "json" };
 import packageJson from "./package.json" with { type: "json" };
@@ -98,6 +99,8 @@ export default mergeConfig(
     },
     pack: {
       plugins: [
+        // Server, CLI and log text name this app, not T3 Code (scripts/lib/product-name-plugin.ts).
+        productNamePlugin({ englishCatalogs: () => [] }),
         {
           // Every server module reads its version from this manifest import.
           name: "t3code:build-version",

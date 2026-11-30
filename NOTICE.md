@@ -4,8 +4,8 @@ ProductName (placeholder name) is an unofficial fork based on the T3 Code source
 
 ## Upstream sources
 
-- **T3 Code** — https://github.com/pingdotgg/t3code — Copyright (c) 2026 T3 Tools Inc. MIT License (see [LICENSE](LICENSE)).
-- **R3 Code** (bots layer) — https://github.com/rohit3a/t3code, branch `feat/bots-v1`, commit `b25613c2e954b50cb1ed3f2e7ae4110b6dc57193`, by rohit3a. An unofficial fork of T3 Code that adds Bots. Distributed under the same MIT License; its contributing guide states that contributions are released under that license. This repository keeps that fork's full commit history.
+- **T3 Code**: https://github.com/pingdotgg/t3code, Copyright (c) 2026 T3 Tools Inc. MIT License (see [LICENSE](LICENSE)).
+- **R3 Code** (bots layer): https://github.com/rohit3a/t3code, branch `feat/bots-v1`, commit `b25613c2e954b50cb1ed3f2e7ae4110b6dc57193`, by rohit3a. An unofficial fork of T3 Code that adds Bots. Distributed under the same MIT License; its contributing guide states that contributions are released under that license. This repository keeps that fork's full commit history.
 
 Every copyright and license notice in the upstream files is kept as it was. Third-party dependency notices are listed under [third-party-licenses](third-party-licenses) and in the app's About settings.
 

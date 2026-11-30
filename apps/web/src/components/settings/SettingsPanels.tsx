@@ -3,6 +3,7 @@ import { m as resolveMessage } from "~/i18n/messages";
 import { useAtomValue } from "@effect/atom-react";
 import { NotificationSettings } from "./NotificationSettings";
 import { PRIVACY_POLICY_URL } from "../../legalLinks";
+import { PRODUCT_TELEMETRY_ENABLED } from "@t3tools/shared/branding";
 import { CheckIcon } from "lucide-react";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -2625,11 +2626,15 @@ export function AboutSettingsPanel() {
         <SettingsRow
           {...setting("privacy-policy")}
           description={
-            telemetryOff === undefined
+            !PRODUCT_TELEMETRY_ENABLED
               ? gt(
-                  "How we handle your data, including the pseudonymous product usage data T3 Code collects.",
+                  "This app sends no usage data. Your prompts go only to the AI providers you choose.",
                 )
-              : gt("How we handle your data. {telemetryOff}", { telemetryOff })
+              : telemetryOff === undefined
+                ? gt(
+                    "How we handle your data, including the pseudonymous product usage data T3 Code collects.",
+                  )
+                : gt("How we handle your data. {telemetryOff}", { telemetryOff })
           }
           control={
             <Button

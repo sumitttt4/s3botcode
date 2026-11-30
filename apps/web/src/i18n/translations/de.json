@@ -13064,5 +13064,32 @@
   "68fed9eb654435df": "Nur API-Schlüssel",
   "0eb03cd4d9d39817": "Anmeldung hier nicht erlaubt",
   "1f1502feaa0bf110": "Bedingungen nicht bestätigt",
-  "23439109bdfaee3f": "Anbieterstatus"
+  "23439109bdfaee3f": "Anbieterstatus",
+  "76f3a010e2798830": [
+    "Lade ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3"
+    },
+    " für diesen Computer von",
+    " ",
+    {
+      "t": "a",
+      "i": 2,
+      "c": "der Release-Seite"
+    },
+    " herunter."
+  ],
+  "621cc2dd8b6b4457": [
+    "Diese App sendet keine Nutzungsdaten. Deine Prompts gehen nur an die KI-Anbieter, die du wählst. Siehe",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Datenschutz"
+    },
+    "."
+  ],
+  "a94362c399ead362": "Diese App sendet keine Nutzungsdaten. Deine Prompts gehen nur an die KI-Anbieter, die du wählst."
 }

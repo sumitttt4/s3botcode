@@ -13064,5 +13064,32 @@
   "68fed9eb654435df": "Clé API uniquement",
   "0eb03cd4d9d39817": "Connexion non autorisée ici",
   "1f1502feaa0bf110": "Conditions non confirmées",
-  "23439109bdfaee3f": "État des fournisseurs"
+  "23439109bdfaee3f": "État des fournisseurs",
+  "76f3a010e2798830": [
+    "Téléchargez ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3"
+    },
+    " pour cet ordinateur depuis",
+    " ",
+    {
+      "t": "a",
+      "i": 2,
+      "c": "la page des versions"
+    },
+    "."
+  ],
+  "621cc2dd8b6b4457": [
+    "Cette app n’envoie aucune donnée d’utilisation. Vos prompts vont uniquement aux fournisseurs d’IA que vous choisissez. Voir",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "confidentialité"
+    },
+    "."
+  ],
+  "a94362c399ead362": "Cette app n’envoie aucune donnée d’utilisation. Vos prompts vont uniquement aux fournisseurs d’IA que vous choisissez."
 }

@@ -13072,5 +13072,32 @@
   "68fed9eb654435df": "API key only",
   "0eb03cd4d9d39817": "Sign-in not allowed here",
   "1f1502feaa0bf110": "Terms not confirmed",
-  "23439109bdfaee3f": "Provider status"
+  "23439109bdfaee3f": "Provider status",
+  "76f3a010e2798830": [
+    "Download ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3"
+    },
+    " for that computer from",
+    " ",
+    {
+      "t": "a",
+      "i": 2,
+      "c": "the releases page"
+    },
+    "."
+  ],
+  "621cc2dd8b6b4457": [
+    "This app sends no usage data. Your prompts go only to the AI providers you choose. See",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "privacy"
+    },
+    "."
+  ],
+  "a94362c399ead362": "This app sends no usage data. Your prompts go only to the AI providers you choose."
 }

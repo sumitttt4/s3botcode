@@ -50,11 +50,12 @@ branch `ccr-3df6d420-sff8be`.
 
 ## Leftovers from T3 Code
 
-- Server console logs and the `t3` command-line tool still say "T3 Code".
-- The SSH remote feature installs T3's command-line tool on the remote machine.
-- The app reads a provider model list from T3's GitHub repository (`ModelManifest.ts`).
-- Some help links (workflows guide, provider FAQ, T3 Connect troubleshooting) point to T3's
-  documentation.
+- The command-line tool is still named `t3`, and its data and settings keys still use `t3code`
+  names. Server, CLI and log text say ProductName.
+- SSH remote and the CLI download `t3` from this app's own releases page, which has no command-line
+  releases yet, so setting up a remote machine over SSH fails until one is published. It never
+  downloads T3 Code's in its place.
+- The user guides in `docs/user/` are T3 Code's own, adapted only where this app differs; they still
+  name T3 Code, T3 Connect and the T3 mobile app.
 - In the development build, the sidebar banner and send button are blue (T3's development marker);
   the installed app does not show them.
-- The loading splash is still white with a blue logo.

@@ -1,4 +1,4 @@
-# Phase 0 — Inspection report
+# Phase 0: Inspection report
 
 Date: 2026-11-29. Work done in a Linux x64 cloud container (Node 26.13.1, pnpm 12.14.0); Windows
 checks run on GitHub's `windows-latest` runner through `.github/workflows/product-windows.yml`.
