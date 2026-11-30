@@ -273,7 +273,7 @@ describe("bot workspace helpers", () => {
   });
 
   it("moves between manage tabs with arrow, Home and End keys", () => {
-    expect(botWorkspaceTabForKey("threads", "ArrowRight")).toBe("memory");
+    expect(botWorkspaceTabForKey("threads", "ArrowRight")).toBe("schedules");
     expect(botWorkspaceTabForKey("threads", "ArrowLeft")).toBe("ecosystem");
     expect(botWorkspaceTabForKey("schedules", "End")).toBe("ecosystem");
     expect(botWorkspaceTabForKey("schedules", "Home")).toBe("threads");
@@ -319,7 +319,7 @@ describe("BotWorkspaceRightPanel", () => {
   it("renders the manage tabs and the bot's threads", () => {
     const html = panelMarkup();
     expect(html).toContain("Manage Ada");
-    for (const label of ["Threads", "Memory", "Browser", "Playbooks", "Schedules", "Apps"]) {
+    for (const label of ["Activity", "Routines", "Playbooks", "Memory", "Browser", "Access"]) {
       expect(html).toContain(`>${label}<`);
     }
     // Only the selected tab is a tab stop.
@@ -329,7 +329,7 @@ describe("BotWorkspaceRightPanel", () => {
     expect(html).toContain("Start thread");
   });
 
-  it("renders informational inbox updates in the Threads tab", () => {
+  it("renders informational inbox updates in the Activity tab", () => {
     const html = panelMarkup();
     expect(html).toContain("Updates");
     expect(html).toContain("Run completed");
@@ -391,7 +391,7 @@ describe("BotWorkspaceRightPanel", () => {
     expect(html).toContain("Morning triage");
     expect(html).toContain("Every 60 min");
     expect(html).toContain("Run now");
-    expect(html).toContain("New schedule");
+    expect(html).toContain("New routine");
     // The selects show labels, not the raw project id or trigger value.
     expect(html).toContain(">t3code<");
     expect(html).toContain(">Interval<");

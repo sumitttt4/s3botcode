@@ -119,6 +119,8 @@ function SidebarBotRow({
         ? `@${bot.handle}`
         : m(botActivityLabel(detailKind));
   const pendingCount = pendingBotRequestCount(bot);
+  const waiting =
+    pendingCount > 0 || bot.activity === "needs_approval" || bot.activity === "needs_input";
   return (
     <button
       type="button"
@@ -140,7 +142,14 @@ function SidebarBotRow({
             </Badge>
           ) : null}
         </span>
-        <span className="block truncate text-xs text-sidebar-muted-foreground">{detail}</span>
+        <span
+          className={cn(
+            "block truncate text-xs",
+            waiting ? "text-warning-foreground" : "text-sidebar-muted-foreground",
+          )}
+        >
+          {waiting ? <T>Waiting for you</T> : detail}
+        </span>
       </span>
     </button>
   );
@@ -218,7 +227,7 @@ function SidebarBotsSectionBody({
   const gt = useGT();
   const [expanded, setExpanded] = useLocalStorage(
     "r3code:sidebar-bots-expanded",
-    false,
+    true,
     Schema.Boolean,
   );
   const [editorOpen, setEditorOpen] = useState(false);

@@ -16,7 +16,7 @@ import type {
   ThreadId,
 } from "@t3tools/contracts";
 import { msg, T, useGT, useMessages } from "gt-react";
-import { Blocks, BookOpen, Brain, Clock3, Globe2, MessagesSquare } from "lucide-react";
+import { Activity, BookOpen, Brain, Clock3, Globe2, KeyRound } from "lucide-react";
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 
 import {
@@ -183,12 +183,12 @@ export interface BotWorkspaceRightPanelProps {
 }
 
 const WORKSPACE_TABS = [
-  { id: "threads", label: msg("Threads", { $context: "bot manage tab" }), icon: MessagesSquare },
+  { id: "threads", label: msg("Activity", { $context: "bot manage tab" }), icon: Activity },
+  { id: "schedules", label: msg("Routines", { $context: "bot manage tab" }), icon: Clock3 },
+  { id: "playbooks", label: msg("Playbooks", { $context: "bot manage tab" }), icon: BookOpen },
   { id: "memory", label: msg("Memory", { $context: "bot manage tab" }), icon: Brain },
   { id: "browser", label: msg("Browser", { $context: "bot manage tab" }), icon: Globe2 },
-  { id: "playbooks", label: msg("Playbooks", { $context: "bot manage tab" }), icon: BookOpen },
-  { id: "schedules", label: msg("Schedules", { $context: "bot manage tab" }), icon: Clock3 },
-  { id: "ecosystem", label: msg("Apps", { $context: "bot manage tab" }), icon: Blocks },
+  { id: "ecosystem", label: msg("Access", { $context: "bot manage tab" }), icon: KeyRound },
 ] as const satisfies readonly {
   readonly id: BotWorkspaceTabId;
   readonly label: string;

@@ -247,7 +247,7 @@ export function BotSchedulesTab(props: BotSchedulesTabProps) {
       <section className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-foreground">
-            <T>Schedules</T>
+            <T>Routines</T>
           </h3>
           <Badge size="sm" variant="outline">
             {props.schedules.length}
@@ -354,7 +354,7 @@ export function BotSchedulesTab(props: BotSchedulesTabProps) {
         <div className="flex items-start justify-between gap-2">
           <div>
             <h3 className="text-sm font-semibold text-foreground">
-              <T>New schedule</T>
+              <T>New routine</T>
             </h3>
             <p className="mt-1 text-xs text-muted-foreground">
               <T>Run this bot on an interval, at a set time, once, or from a webhook.</T>
@@ -553,7 +553,7 @@ export function BotSchedulesTab(props: BotSchedulesTabProps) {
           <div className="flex justify-end">
             <Button disabled={!canCreate || creating} onClick={createSchedule} size="sm">
               <Plus aria-hidden />
-              {creating ? <T>Creating…</T> : <T>Create schedule</T>}
+              {creating ? <T>Creating…</T> : <T>Create routine</T>}
             </Button>
           </div>
         </div>
