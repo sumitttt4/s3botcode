@@ -258,11 +258,8 @@ h3 {
   position: absolute;
   inset: 0;
 }
-.hero-panel picture {
-  position: relative;
-  display: block;
-}
 .shot {
+  position: relative;
   display: block;
   width: 100%;
   height: auto;
