@@ -24,7 +24,7 @@
     "icons:export:android": "node scripts/export-android-icons.ts",
     "build": "vp run --filter @t3tools/web --filter @t3tools/site build",
     "build:all": "vp run --filter './apps/*' build",
-    "deploy:cloudflare": "npx --yes wrangler@4.163.0 deploy && npx --yes wrangler@4.163.0 deploy -c apps/web/wrangler.jsonc",
+    "deploy:cloudflare": "env -u WRANGLER_CI_OVERRIDE_NAME npx --yes wrangler@4.163.0 deploy -c apps/web/wrangler.jsonc && npx --yes wrangler@4.163.0 deploy",
     "build:marketing": "vp run --filter @t3tools/marketing build",
     "build:desktop": "vp run --filter @t3tools/desktop --filter t3 build",
     "build:desktop:bundle": "vp run --filter @t3tools/desktop build:bundle",
