@@ -97,11 +97,14 @@ Two Cloudflare Workers, both static, deployed from this repository:
 | `s3botcode`     | https://s3botcode.sumit4.workers.dev     | The landing page, a Next.js static export ([`apps/site`](apps/site)) |
 | `s3botcode-app` | https://s3botcode-app.sumit4.workers.dev | The web interface, which pairs with S3botcode on your computer       |
 
-In the Cloudflare Workers build settings for this repository, use **Build command** `pnpm run build`
-and **Deploy command** `pnpm run deploy:cloudflare`, which deploys both. Cloudflare's build points
-every deploy at the Worker it is connected to, so the script deploys the landing page first, then
-clears that override for the web interface. The build cannot create Workers, so create an empty
-`s3botcode-app` Worker once in the dashboard. The app itself always runs
+Each Worker is connected to this repository in Cloudflare's Workers build settings, with
+**Build command** `pnpm run build`:
+
+- `s3botcode`: **Deploy command** `pnpm run deploy:cloudflare`
+- `s3botcode-app`: **Deploy command** `pnpm run deploy:cloudflare:app`
+
+Cloudflare points each build at the Worker it belongs to, so one build cannot deploy the other.
+The app itself always runs
 on your computer, because it drives the coding tools installed there. If the web interface moves to
 another address, change `PRODUCT_HOSTED_APP_URL` in
 [`packages/shared/src/branding.ts`](packages/shared/src/branding.ts) to match.
