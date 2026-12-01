@@ -3,6 +3,7 @@ import { Manrope } from "next/font/google";
 import type { ReactNode } from "react";
 
 import "./globals.css";
+import { themeBootScript } from "./Theme";
 
 const manrope = Manrope({ subsets: ["latin"], display: "swap", variable: "--font-body" });
 
@@ -28,7 +29,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={manrope.variable}>
+    <html lang="en" className={manrope.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );

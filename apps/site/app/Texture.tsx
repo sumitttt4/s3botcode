@@ -1,25 +1,14 @@
 "use client";
 
 import { Dithering, DotGrid, GrainGradient, PaperTexture } from "@paper-design/shaders-react";
-import { useSyncExternalStore } from "react";
+
+import { useIsDark } from "./Theme";
 
 export type TextureKind = "paper" | "dither" | "dots" | "grain";
 
-const DARK = "(prefers-color-scheme: dark)";
-
-function subscribe(onChange: () => void) {
-  const query = matchMedia(DARK);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
 /** The page's colours as rgba, read after the colour scheme resolves. Null before hydration. */
 function usePalette() {
-  const dark = useSyncExternalStore(
-    subscribe,
-    () => matchMedia(DARK).matches,
-    () => null,
-  );
+  const dark = useIsDark();
   if (dark === null) return null;
   const ink = dark ? [245, 245, 245] : [10, 10, 10];
   return {

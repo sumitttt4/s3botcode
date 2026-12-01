@@ -10,6 +10,7 @@ import { CrewDemo, HandoffDemo, HatchDemo, MemoryDemo, RoutinesDemo } from "./De
 import { MotionRoot, Reveal, Sequence, Step } from "./Motion";
 import { PixelIcon } from "./Pixels";
 import { Texture, type TextureKind } from "./Texture";
+import { ThemedShot, ThemeToggle } from "./Theme";
 
 const PROVIDERS = [
   { name: "Claude Code", logo: <ClaudeLogo className="logo" /> },
@@ -142,9 +143,12 @@ export default function Home() {
               Questions
             </a>
           </div>
-          <a className="pill-btn" href={PRODUCT_DOWNLOAD_URL}>
-            Download
-          </a>
+          <div className="nav-actions">
+            <ThemeToggle />
+            <a className="pill-btn" href={PRODUCT_DOWNLOAD_URL}>
+              Download
+            </a>
+          </div>
         </div>
       </nav>
 
@@ -167,19 +171,7 @@ export default function Home() {
           <div className="hero-grid">
             <Reveal className="hero-panel" delay={0.1}>
               <Texture kind="grain" className="panel-texture" />
-              <picture>
-                <source
-                  media="(prefers-color-scheme: dark)"
-                  srcSet="/images/screenshot-dark.webp"
-                />
-                <img
-                  className="shot"
-                  src="/images/screenshot-light.webp"
-                  width={1600}
-                  height={1000}
-                  alt="S3botcode: a bot's page, with the list of bots and coding threads on the left"
-                />
-              </picture>
+              <ThemedShot alt="S3botcode: a bot's page, with the list of bots and coding threads on the left" />
             </Reveal>
             <Reveal className="hero-aside" delay={0.2}>
               <p className="aside-title">
