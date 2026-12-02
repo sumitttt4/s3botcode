@@ -1,8 +1,9 @@
 # Windows x64: typecheck, bots tests, then build the unsigned NSIS installer and smoke-test it
 # (silent install, launch with a throwaway profile, port and data-folder checks, ConPTY through
-# node-pty, quit, uninstall). Uploads the installer and the smoke report. Pushing a tag such as
-# v0.1.13, or running it by hand with "Publish a release" ticked, also publishes the installer as a
-# GitHub release, but only after the smoke test passes.
+# node-pty, quit, uninstall). Uploads the installer and the smoke report. A push to main, a tag such
+# as v0.1.13, or running it by hand with "Publish a release" ticked also publishes the installer as a
+# GitHub release, but only after the smoke test passes. A release that already exists gets the new
+# installer in place of the old one, so the site's download link always serves the latest main.
 name: Windows build
 
 on:
@@ -109,7 +110,7 @@ jobs:
       # The fixed-name copy keeps one download link working for every release:
       # /releases/latest/download/S3botcode-Setup-x64.exe
       - name: Publish the release
-        if: github.ref_type == 'tag' || inputs.publish
+        if: github.ref_type == 'tag' || inputs.publish || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -118,9 +119,17 @@ jobs:
           $stable = Join-Path $env:RUNNER_TEMP "S3botcode-Setup-x64.exe"
           Copy-Item $installer $stable
           $tag = "v$env:APP_VERSION"
-          gh release create $tag $installer $stable --latest --target $env:GITHUB_SHA `
-            --title "S3botcode $tag (beta)" `
-            --notes "Windows 10 and 11, x64. Beta. The installer is not code-signed yet: when SmartScreen warns, choose More info, then Run anyway. No auto-update; install new versions by hand."
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $installer $stable --clobber
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            gh release edit $tag --latest
+          } else {
+            gh release create $tag $installer $stable --latest --target $env:GITHUB_SHA `
+              --title "S3botcode $tag (beta)" `
+              --notes "Windows 10 and 11, x64. Beta. The installer is not code-signed yet: when SmartScreen warns, choose More info, then Run anyway. No auto-update; install new versions by hand."
+          }
+          exit $LASTEXITCODE
 
       - name: Upload smoke report
         if: always()
